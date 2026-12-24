@@ -1,0 +1,22 @@
+{
+  "name": "@faultline/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "bench": "tsx bench/run.ts",
+    "test:browsers": "playwright test",
+    "bench:browser": "tsx bench/browser.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "fast-check": "^5.0.1",
+    "vitest": "^4.1.12"
+  }
+}
