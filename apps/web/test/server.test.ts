@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import type { Db } from '@/server/db'
 import { openLocalDb } from '@/server/db'
-import { deleteDesign, deleteOldGuests, duplicateDesign, findAccess, findReplay, listDesigns, moveWork, renameDesign, saveDesign, setLinkRole, shareReplay } from '@/server/designs'
+import { bestScores, deleteDesign, deleteOldGuests, duplicateDesign, findAccess, findReplay, listDesigns, moveWork, renameDesign, saveDesign, saveScore, setLinkRole, shareReplay } from '@/server/designs'
 import { isWithinLimit } from '@/server/limit'
 import { designs, user } from '@/server/schema'
 
@@ -20,6 +20,16 @@ const person = async (values: Partial<typeof user.$inferInsert> = {}): Promise<s
 beforeAll(async () => {
   db = await openLocalDb('memory://')
 }, 60_000)
+
+test('a challenge keeps the best score, also when a guest signs up', async () => {
+  const [guest, account] = [await person({ isAnonymous: true }), await person()]
+  await saveScore(db, guest, 'one-database', 80)
+  await saveScore(db, guest, 'one-database', 40)
+  await saveScore(db, guest, 'ten-times', 30)
+  await saveScore(db, account, 'ten-times', 90)
+  await moveWork(db, guest, account)
+  expect(await bestScores(db, account)).toEqual({ 'one-database': 80, 'ten-times': 90 })
+})
 
 describe('permissions', () => {
   test('a new design is private: others get the same answer as for one that does not exist', async () => {

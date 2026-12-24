@@ -32,8 +32,9 @@ export function restart(session: Session, seed?: number, faults: readonly FaultE
     if (problem.target) session.ui.set({ selected: [problem.target] })
     return false
   }
-  const nextSeed = seed ?? session.doc.readRun()?.seed ?? 1
-  session.doc.startRun(newId(12), nextSeed, playback(session, { playing: true, simTime: 0 }), faults)
+  const nextSeed = seed ?? session.doc.readRun()?.seed ?? session.script?.seed ?? 1
+  const allFaults = [...session.script?.faults(design) ?? [], ...faults]
+  session.doc.startRun(newId(12), nextSeed, playback(session, { playing: true, simTime: 0 }), allFaults)
   return true
 }
 

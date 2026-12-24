@@ -1,8 +1,9 @@
 'use client'
 import type { Design } from '@faultline/shared'
 import { Copy, EllipsisVertical, Pencil, Search, Trash2 } from 'lucide-react'
+import Link from 'next/link'
 import { DropdownMenu } from 'radix-ui'
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useState, useTransition, ViewTransition } from 'react'
 import { Modal } from '@/components/ui/modal'
 import { Thumbnail } from './thumbnail'
 
@@ -53,11 +54,11 @@ export function DesignGrid({ cards, actions }: { cards: Card[]; actions: CardAct
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4" aria-busy={pending}>
         {found.map((card) => (
           <li key={card.id} className="group relative rounded-lg border border-line bg-surface transition-colors hover:border-line-strong">
-            <a href={`/design/${card.id}`} className="block rounded-lg">
-              <div className="aspect-[16/9] overflow-hidden rounded-t-lg border-b border-line bg-ground p-3">{card.design && <Thumbnail design={card.design} />}</div>
+            <Link href={`/design/${card.id}`} prefetch={false} className="block rounded-lg">
+              <ViewTransition name={`canvas-${card.id}`} share="auto" default="none"><div className="aspect-[16/9] overflow-hidden rounded-t-lg border-b border-line bg-ground p-3">{card.design && <Thumbnail design={card.design} />}</div></ViewTransition>
               <span className="block truncate pt-2.5 pr-11 pl-3.5 text-[15px] font-medium">{card.title}</span>
               <span className="caption block px-3.5 pb-3">{new Date(card.changedAt).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-            </a>
+            </Link>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger className="icon-button absolute right-2 bottom-3" aria-label={`Actions for ${card.title}`}><EllipsisVertical size={16} /></DropdownMenu.Trigger>
               <DropdownMenu.Portal>

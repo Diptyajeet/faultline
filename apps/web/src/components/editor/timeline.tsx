@@ -3,7 +3,7 @@ import type { SimEvent } from '@faultline/engine'
 import { FRAME_MICROS, MICROS_PER_SECOND, NodeStatus, SystemColumn } from '@faultline/engine'
 import { describeEvent, makeNamer } from '@faultline/shared'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatTime } from '@/lib/format'
 import type { Recording } from '@/sim/recording'
 import { RUN_LIMIT } from '@/sim/simulator'
@@ -33,6 +33,20 @@ function findMarkers(events: readonly SimEvent[], nameOf: (id: string) => string
   return markers
 }
 
+/** Large enough to hit with a finger. */
+const MARKER_PIXELS = 24
+
+/** Markers that would cover each other become one. It keeps the shape and the time of the first, which is usually the cause. */
+function groupMarkers(markers: readonly Marker[], pixelsPerMicro: number): Marker[][] {
+  const groups: Marker[][] = []
+  for (const marker of [...markers].sort((a, b) => a.time - b.time)) {
+    const group = groups.at(-1)
+    if (group && (marker.time - group[0].time) * pixelsPerMicro < MARKER_PIXELS) group.push(marker)
+    else groups.push([marker])
+  }
+  return groups
+}
+
 /**
  * A seismograph of the run. The pen swings with slow answers and jumps with
  * failed ones, so trouble can be found at a glance and jumped to.
@@ -46,11 +60,16 @@ export function Timeline() {
   const length = timelineLength(Math.max(simulator.simTime, run?.playback.simTime ?? 0))
   const events = recording?.events
   const markers = useMemo(() => (run && events ? findMarkers(events, makeNamer(run.design)) : []), [events, run])
+  const [width, setWidth] = useState(1000)
+  const groups = useMemo(() => groupMarkers(markers, width / length), [markers, width, length])
 
   useEffect(() => {
     const element = canvas.current
     if (!element) return
-    const draw = (): void => drawTrace(element, simulator.recording, simulator.simTime, length)
+    const draw = (): void => {
+      setWidth(element.clientWidth)
+      drawTrace(element, simulator.recording, simulator.simTime, length)
+    }
     draw()
     const watcher = new ResizeObserver(draw)
     watcher.observe(element)
@@ -92,20 +111,23 @@ export function Timeline() {
           <div className="pointer-events-none absolute inset-y-0 left-0 w-full" style={{ transform: `translateX(${(simulator.simTime / length) * 100}%)` }}>
             <div className="absolute top-0 bottom-3 -left-px w-0.5 bg-ink" />
             <div className="absolute bottom-1.5 -left-[5px] size-2.5 rotate-45 rounded-[1px] bg-ink" />
-            
           </div>
         )}
       </div>
-      {markers.map((marker, i) => (
-        <button
-          key={`${marker.time}-${i}`} type="button" title={`${formatTime(marker.time)}  ${marker.text}`} aria-label={`Go to ${formatTime(marker.time)}. ${marker.text}`}
-          disabled={!canScrub} onClick={() => seek(session, marker.time)}
-          className="absolute -top-1.5 z-[1] flex size-4 -translate-x-1/2 items-center justify-center"
-          style={{ left: `${(marker.time / length) * 100}%` }}
-        >
-          <MarkerShape kind={marker.kind} />
-        </button>
-      ))}
+      {groups.map((group) => {
+        const [{ time, kind }] = group
+        const text = group.map((marker) => marker.text).join(' ')
+        return (
+          <button
+            key={time} type="button" title={`${formatTime(time)}  ${text}`} aria-label={`Go to ${formatTime(time)}. ${text}`}
+            disabled={!canScrub} onClick={() => seek(session, time)}
+            className="absolute -top-2.5 z-[1] flex size-6 -translate-x-1/2 items-center justify-center"
+            style={{ left: `${(time / length) * 100}%` }}
+          >
+            <MarkerShape kind={kind} />
+          </button>
+        )
+      })}
     </div>
   )
 }

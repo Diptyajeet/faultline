@@ -3,7 +3,7 @@ import { LIMITS, newId } from '@faultline/shared'
 import { and, count, desc, eq, lt, notExists, sql } from 'drizzle-orm'
 import type { Db } from './db'
 import type { LinkRole } from './schema'
-import { designs, replays, user } from './schema'
+import { challengeScores, designs, replays, user } from './schema'
 
 /** Every read and write of designs goes through here, together with its permission check. */
 
@@ -72,10 +72,24 @@ export async function findReplay(db: Db, id: string): Promise<Replay | null> {
   return row ? { title: row.title, run: row.run, savedAt: row.createdAt.getTime() } : null
 }
 
+/** Keeps the better of the old and the new result. */
+export async function saveScore(db: Db, userId: string, challengeId: string, points: number): Promise<void> {
+  await db.insert(challengeScores).values({ userId, challengeId, points }).onConflictDoUpdate({
+    target: [challengeScores.userId, challengeScores.challengeId],
+    set: { points: sql`greatest(${challengeScores.points}, excluded.points)`, updatedAt: new Date() },
+  })
+}
+
+export async function bestScores(db: Db, userId: string): Promise<Record<string, number>> {
+  const rows = await db.select().from(challengeScores).where(eq(challengeScores.userId, userId))
+  return Object.fromEntries(rows.map((row) => [row.challengeId, row.points]))
+}
+
 /** A guest signed up: everything they made now belongs to the new account. */
 export async function moveWork(db: Db, from: string, to: string): Promise<void> {
   await db.update(designs).set({ ownerId: to }).where(eq(designs.ownerId, from))
   await db.update(replays).set({ ownerId: to }).where(eq(replays.ownerId, from))
+  for (const [challengeId, points] of Object.entries(await bestScores(db, from))) await saveScore(db, to, challengeId, points)
 }
 
 /** Guests are promised 30 days. Returns the designs that are gone, so that their rooms can be deleted too. */

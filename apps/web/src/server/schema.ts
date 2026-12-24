@@ -1,5 +1,5 @@
 import type { Design, Role, RunRecord } from '@faultline/shared'
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()
@@ -90,6 +90,14 @@ export const replays = pgTable('replays', {
   run: jsonb('run').$type<RunRecord>().notNull(),
   createdAt: createdAt(),
 }, (table) => [index('replays_owner').on(table.ownerId)])
+
+/** The best result of each person in each challenge, always calculated by the server. */
+export const challengeScores = pgTable('challenge_scores', {
+  userId: owner('user_id'),
+  challengeId: text('challenge_id').notNull(),
+  points: integer('points').notNull(),
+  updatedAt: updatedAt(),
+}, (table) => [primaryKey({ columns: [table.userId, table.challengeId] })])
 
 export const requestCounts = pgTable('request_counts', {
   key: text('key').primaryKey(),

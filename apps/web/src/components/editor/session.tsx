@@ -1,5 +1,5 @@
 'use client'
-import type { DesignSnapshot } from '@faultline/engine'
+import type { DesignSnapshot, FaultEvent } from '@faultline/engine'
 import type { Design, DesignDoc, RunRecord } from '@faultline/shared'
 import { createContext, use, useCallback, useSyncExternalStore } from 'react'
 import { Store, useStore } from '@/lib/store'
@@ -27,6 +27,8 @@ export type Session = {
   canRun: boolean
   /** False in a replay: it can be watched and scrubbed, but its run never changes. */
   canBreak: boolean
+  /** In a challenge, every run uses this seed and contains these faults. */
+  script?: { seed: number; faults(design: Design): FaultEvent[] }
 }
 
 export const SessionContext = createContext<Session | null>(null)

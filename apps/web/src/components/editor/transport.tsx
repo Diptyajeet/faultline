@@ -17,6 +17,7 @@ export function Transport() {
   const charts = useUi((ui) => ui.charts)
   const changed = useMemo(() => run !== null && !sameBehaviour(run.design, design), [run, design])
   const { canRun } = session
+  const shownSeed = run?.seed ?? session.script?.seed ?? 1
   return (
     <footer className="shrink-0 border-t border-line bg-surface">
       {charts && <Charts />}
@@ -35,7 +36,7 @@ export function Transport() {
             {SPEEDS.map((speed) => <option key={speed} value={speed}>{speed}x</option>)}
           </select>
         </label>
-        {session.canBreak && <SeedInput key={run?.seed ?? 1} seed={run?.seed ?? 1} />}
+        {session.canBreak && <SeedInput key={shownSeed} seed={shownSeed} />}
         <Readouts />
         <div className="ml-auto flex items-center">
         {session.canBreak && <button type="button" className="icon-button" aria-label="Save a replay" title="Save a replay of this run" disabled={!run} onClick={() => saveReplay(session)}><Save size={15} /></button>}
@@ -88,12 +89,14 @@ function Readouts() {
   const completed = lastSecond(SystemColumn.Completed)
   const failed = lastSecond(SystemColumn.Failed)
   const now = (column: number): number => recording?.system(frame, column) ?? 0
+  /** Without a single answer there is no response time, and 0 ms would look like a fast one. */
+  const time = (column: number): string => (now(column) > 0 ? formatMs(now(column)) : '–')
   const values = [
     ['Answered', `${formatCount(completed)}/s`],
     ['Errors', formatPercent(completed + failed > 0 ? failed / (completed + failed) : 0)],
-    ['p50', formatMs(now(SystemColumn.P50Ms))],
-    ['p95', formatMs(now(SystemColumn.P95Ms))],
-    ['p99', formatMs(now(SystemColumn.P99Ms))],
+    ['p50', time(SystemColumn.P50Ms)],
+    ['p95', time(SystemColumn.P95Ms)],
+    ['p99', time(SystemColumn.P99Ms)],
     ['Cost', `${formatMoney(now(SystemColumn.MonthlyCost))}/mo`],
   ]
   return (

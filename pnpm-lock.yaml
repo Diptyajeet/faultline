@@ -66,6 +66,9 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
+      '@faultline/challenges':
+        specifier: workspace:*
+        version: link:../../packages/challenges
       '@faultline/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -151,6 +154,19 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/challenges:
+    dependencies:
+      '@faultline/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@faultline/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))

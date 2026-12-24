@@ -188,8 +188,8 @@ function Story() {
   return (
     <div className="flex flex-col">
       <section className="border-b border-line p-4" aria-label="What happened">
-        <h2 className="text-[17px] leading-snug" data-testid="headline">{explanation ? explanation.headline : 'Press Play, then break something.'}</h2>
-        {!explanation && <p className="mt-2 text-soft">Select a component to change it or kill it. The run is recorded, so you can go back to any moment.</p>}
+        <h2 className="text-[17px] leading-snug" data-testid="headline">{explanation ? explanation.headline : session.script ? 'Press Play and watch it fail.' : 'Press Play, then break something.'}</h2>
+        {!explanation && <p className="mt-2 text-soft">{session.script ? 'Then select a component to change it, or add new ones.' : 'Select a component to change it or kill it.'} The run is recorded, so you can go back to any moment.</p>}
         {explanation && explanation.steps.length > 0 && (
           <ol className="mt-3 flex flex-col gap-1.5 border-l border-line-strong pl-3">
             {explanation.steps.map((step, i) => (

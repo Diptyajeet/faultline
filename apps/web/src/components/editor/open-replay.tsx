@@ -7,7 +7,7 @@ import { createLocalDesign } from '@/lib/local-designs'
 import { localReplays } from '@/lib/local-replays'
 import { Simulator } from '@/sim/simulator'
 import { Editor } from './editor'
-import { EditorLoading } from './open-design'
+import { EditorLoading } from './editor-loading'
 import type { Session } from './session'
 import { createUi } from './session'
 

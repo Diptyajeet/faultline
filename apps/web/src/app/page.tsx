@@ -1,3 +1,4 @@
+import { CHALLENGES } from '@faultline/challenges'
 import { BRAND, TEMPLATES } from '@faultline/shared'
 import { DemoFrame } from '@/components/landing/demo-frame'
 import { KindGlyph } from '@/components/ui/glyphs'
@@ -44,6 +45,19 @@ export default function Home() {
                   <span className="flex gap-2.5 text-faint">{template.design.nodes.map((node) => <KindGlyph key={node.id} kind={node.kind} size={18} />)}</span>
                 </a>
               </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-20 grid gap-x-16 gap-y-6 md:grid-cols-[1fr_1.4fr]">
+          <div>
+            <h2 className="text-[30px] leading-tight">Now fix one on a budget</h2>
+            <p className="mt-2 text-soft">Every design here fails. Change it until it holds five times in a row.</p>
+            <a href="/challenges" className="button button-strong mt-5">See all challenges</a>
+          </div>
+          <ul className="divide-y divide-line border-y border-line">
+            {CHALLENGES.slice(0, 4).map((challenge) => (
+              <li key={challenge.id}><a href={`/challenges/${challenge.id}`} className="grid gap-x-6 py-3.5 hover:underline sm:grid-cols-[1fr_1.3fr]"><span className="text-[15px] font-medium">{challenge.title}</span><span className="text-soft">{challenge.summary}</span></a></li>
             ))}
           </ul>
         </section>

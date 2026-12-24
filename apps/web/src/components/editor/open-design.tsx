@@ -6,6 +6,7 @@ import type { Known } from '@/room/opened-design'
 import { OpenedDesign } from '@/room/opened-design'
 import type { Watchers } from './canvas'
 import { Editor } from './editor'
+import { EditorLoading } from './editor-loading'
 import { LiveNotice, People, SavedState } from './people'
 import { PresenceLayer } from './presence-layer'
 import type { Session } from './session'
@@ -73,13 +74,3 @@ const Missing = () => (
 export const SmallScreenNotice = () => (
   <p className="border-b border-line bg-raised px-3 py-1.5 text-[12.5px] text-soft">You can watch, break and rewind here. To change the design, please use a tablet or a computer.</p>
 )
-
-export function EditorLoading({ text = 'Opening the design…' }: { text?: string }) {
-  return (
-    <div className="flex h-dvh flex-col" role="status">
-      <div className="h-12 border-b border-line bg-surface" />
-      <div className="flex flex-1 items-center justify-center px-5 text-center text-soft">{text}</div>
-      <div className="h-28 border-t border-line bg-surface" />
-    </div>
-  )
-}

@@ -118,6 +118,8 @@
 /* --- Page transitions ------------------------------------------------------ */
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: var(--ease-out); }
+/* Card and canvas have different proportions. Centred, both pictures of the design stay on top of each other. */
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: contain; overflow: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 1ms !important; }
