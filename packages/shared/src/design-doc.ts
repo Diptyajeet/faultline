@@ -191,9 +191,14 @@ export class DesignDoc {
     if (valid.success) this.edit(() => this.meta.set('title', valid.data))
   }
 
-  /** Fills an empty document. Does nothing if there is already something in it. */
+  /** Nobody has put anything into this document yet. A design that was emptied by hand is not fresh. */
+  get isFresh(): boolean {
+    return !this.meta.has('schemaVersion') && this.nodes.size === 0
+  }
+
+  /** Fills a fresh document, and does nothing to any other. */
   fill(design: Design, title: string): void {
-    if (this.nodes.size > 0) return
+    if (!this.isFresh) return
     this.doc.transact(() => {
       this.meta.set('schemaVersion', SCHEMA_VERSION)
       this.meta.set('title', title)

@@ -41,7 +41,10 @@ export async function createLocalDesign(design: Design, title: string): Promise<
   return id
 }
 
+/** The design is in an account now. What is stored here stays, so that it opens fast and works offline. */
+export const forgetEntry = (id: string): void => save(localDesigns().filter((design) => design.id !== id))
+
 export function forgetDesign(id: string): void {
-  save(localDesigns().filter((design) => design.id !== id))
+  forgetEntry(id)
   indexedDB.deleteDatabase(`design-${id}`)
 }

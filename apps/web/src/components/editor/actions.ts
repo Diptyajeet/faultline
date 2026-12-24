@@ -1,6 +1,6 @@
 import type { ConfigByKind, FaultEvent, FaultType, NodeKind } from '@faultline/engine'
 import { DEFAULT_CONFIG, DEFAULT_EDGE, FRAME_MICROS } from '@faultline/engine'
-import type { PlacedNode, Playback } from '@faultline/shared'
+import type { PlacedNode, Playback, Replay } from '@faultline/shared'
 import { checkDesign, KIND_INFO, LIMITS, newId, whyNotConnect } from '@faultline/shared'
 import { RUN_LIMIT } from '@/sim/simulator'
 import { rememberReplay } from '@/lib/local-replays'
@@ -95,11 +95,16 @@ export function injectFault(session: Session, type: FaultType, target: string): 
   if (!simulator.playing) doc.setPlayback(playback(session, { playing: true }))
 }
 
-/** Keeps the run on this device, stopped at the moment being shown. */
-export function saveReplay(session: Session): void {
+/** The run, stopped at the moment being shown. */
+export function currentReplay(session: Session): Replay | null {
   const run = session.doc.readRun()
-  if (!run) return
-  const saved = rememberReplay({ title: session.doc.title, savedAt: Date.now(), run: { ...run, playback: playback(session, { playing: false }) } })
+  return run && { title: session.doc.title, savedAt: Date.now(), run: { ...run, playback: playback(session, { playing: false }) } }
+}
+
+export function saveReplay(session: Session): void {
+  const replay = currentReplay(session)
+  if (!replay) return
+  const saved = rememberReplay(replay)
   showToast(session.ui, saved ? 'Replay saved on this device. Open it from Replays.' : 'This browser does not allow saving here.', saved ? 'plain' : 'bad')
 }
 

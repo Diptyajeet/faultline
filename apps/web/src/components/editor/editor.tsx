@@ -28,6 +28,8 @@ type Props = {
   watchers?: Watchers
   onPointer?: (point: { x: number; y: number } | null) => void
   overlay?: ReactNode
+  /** Dialogs that belong to this kind of page. */
+  children?: ReactNode
 }
 
 export function Editor({ session, ...rest }: Props) {
@@ -38,7 +40,7 @@ export function Editor({ session, ...rest }: Props) {
   )
 }
 
-function Workspace({ toolbar, notice, watchers, onPointer, overlay }: Omit<Props, 'session'>) {
+function Workspace({ toolbar, notice, watchers, onPointer, overlay, children }: Omit<Props, 'session'>) {
   useShortcuts()
   const { canEdit, doc, simulator } = useSession()
   const design = useDesign()
@@ -83,6 +85,7 @@ function Workspace({ toolbar, notice, watchers, onPointer, overlay }: Omit<Props
       </AnimatePresence>
       <Transport />
       <Dialogs />
+      {children}
       <Announcer />
     </div>
   )

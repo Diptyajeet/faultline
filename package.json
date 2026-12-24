@@ -11,9 +11,11 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "bench:engine": "pnpm --filter @faultline/engine bench",
-    "dev": "pnpm --filter @faultline/web dev",
+    "dev": "node scripts/dev.mjs",
     "build": "pnpm --filter @faultline/web build",
-    "start": "pnpm --filter @faultline/web start"
+    "start": "node scripts/dev.mjs --production",
+    "db:generate": "pnpm --filter @faultline/web exec drizzle-kit generate",
+    "db:migrate": "pnpm --filter @faultline/web exec drizzle-kit migrate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

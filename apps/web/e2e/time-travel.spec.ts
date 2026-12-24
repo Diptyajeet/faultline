@@ -1,8 +1,5 @@
 import type { Page } from '@playwright/test'
-import { component, expect, simTime, test, waitForSimTime } from './helpers'
-
-const hashAt = (page: Page, seconds: number): Promise<string> =>
-  page.evaluate((time) => (window as unknown as { faultline: { hashAt(time: number): Promise<string> } }).faultline.hashAt(time), seconds * 1e6)
+import { component, expect, hashAt, simTime, test, waitForSimTime } from './helpers'
 
 /** What a person sees at the shown moment: the numbers and the state of every component. */
 const picture = async (page: Page): Promise<string> => {

@@ -13,5 +13,6 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'line',
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 850 } } }],
-  webServer: { command: `pnpm exec next start -p ${port}`, url: `http://localhost:${port}`, reuseExistingServer: false, timeout: 60_000 },
+  // The web app and the realtime server, with an empty database in memory.
+  webServer: { command: `node ../../scripts/dev.mjs --production --memory --port=${port} --realtime-port=${port + 1}`, url: `http://localhost:${port}`, reuseExistingServer: false, timeout: 60_000 },
 })
