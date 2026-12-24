@@ -210,7 +210,7 @@ export function TrafficLayer({ vertical }: { vertical: boolean }) {
     <>
       <div ref={host} className="pointer-events-none absolute inset-0" style={{ zIndex: 0 }} aria-hidden data-testid="traffic" />
       {simulator.recording && !reducedMotion && (
-        <p className="tabular caption pointer-events-none absolute bottom-2 left-3" style={{ zIndex: 5 }}>
+        <p className="tabular caption pointer-events-none absolute right-20 bottom-2 left-3" style={{ zIndex: 5 }}>
           {perDot === 1 ? 'Each dot is one request' : `Each dot stands for ${perDot} requests`}, slowed down so you can see it.
         </p>
       )}

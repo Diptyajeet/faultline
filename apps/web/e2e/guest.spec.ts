@@ -106,3 +106,27 @@ test('on a phone the design can be watched and broken but not edited', async ({ 
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(390)
 })
+
+for (const width of [390, 320]) {
+  test(`at ${width} pixels every page fits`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    for (const path of ['/', '/challenges', '/designs', '/sign-in', '/new?template=shop']) {
+      await page.goto(path)
+      const theme = page.getByRole('button', { name: 'Switch between light and dark' })
+      await expect(theme, path).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width)
+    }
+  })
+}
+
+test('a design that is open keeps running, breaking and being fixed without a connection', async ({ page, context }) => {
+  await page.goto('/new?template=shop')
+  await expect(component(page, 'Orders')).toBeVisible()
+  // The worker listens as soon as all of its code has arrived.
+  await expect.poll(async () => Promise.all(page.workers().map((worker) => worker.evaluate(() => Boolean(self.onmessage))))).toEqual([true])
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Prove it: Orders has only one server' }).click()
+  await expect(component(page, 'Orders')).toHaveAttribute('data-status', 'down')
+  await page.getByRole('button', { name: 'Add a replica that can take over' }).click()
+  await expect(page.getByText('None of the usual ones')).toBeVisible()
+})

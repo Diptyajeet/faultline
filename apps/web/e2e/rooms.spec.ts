@@ -162,3 +162,26 @@ test('a late answer from the server does not undo the choice who may open a desi
   await expect(page.getByTestId('saved')).toHaveText('Saved')
   await expect(option).toBeChecked()
 })
+
+test('a visitor who is in the room before the owner continues the same document', async ({ page, browser }) => {
+  // The owner can reach the web server, but not the room.
+  let blocked = true
+  await page.routeWebSocket(/\/rooms\//, (socket) => void (blocked ? socket.close() : socket.connectToServer()))
+  await page.goto('/new?template=shop')
+  const link = await share(page, 'edit')
+  const other = await anotherVisitor(browser)
+  await other.goto(link)
+  await component(other, 'Shop A').click()
+  await other.keyboard.press('Delete')
+  await expect(other.locator('.module')).toHaveCount(4)
+  await component(page, 'Shop B').click()
+  await page.keyboard.press('Delete')
+  await expect(page.locator('.module')).toHaveCount(4)
+
+  blocked = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  for (const each of [page, other]) {
+    await expect(each.locator('.module')).toHaveCount(3)
+    await expect(component(each, 'Shop')).toHaveCount(1)
+  }
+})

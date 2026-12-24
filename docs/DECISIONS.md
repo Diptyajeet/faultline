@@ -94,6 +94,9 @@ So the plan is fine for a portfolio project and small groups. When a limit is re
 
 ## Release
 
+- **The web server keeps the Yjs document next to the plain copy of a design.** Before, a visitor who came before the owner's document rebuilt it from the plain copy, and a deletion could come back after merging. A test that only failed on a busy computer showed this. Very large designs are saved without the document, because the size of a request is limited.
+- **The simulation is loaded when a design opens** and not at the first Play. Otherwise a run could not start after losing the connection.
+
 - **The pictures in the README are made by a script** (`pnpm media`), so they can be made again after a change. They are looked at by a person and not compared pixel by pixel, because fonts and graphics cards differ between computers. The accessibility tests open the same screens in both themes on every push.
 - **Extra package `sharp`,** only for development. Next.js already installs it. It turns the recorded pictures into a GIF, so no video program is needed.
 - **No license file.** Which rights to give away is the owner's choice.

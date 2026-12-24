@@ -1,4 +1,4 @@
-import type { Design, Role } from '@faultline/shared'
+import type { Role } from '@faultline/shared'
 import { canWrite, DesignDoc, newId, TEMPLATES } from '@faultline/shared'
 import { IndexeddbPersistence } from 'y-indexeddb'
 import { Awareness } from 'y-protocols/awareness'
@@ -11,12 +11,14 @@ import type { LiveState, Pass } from './connection'
 import { RoomConnection } from './connection'
 import type { Person } from './presence'
 import { othersIn } from './presence'
+import type { ServerCopy } from './server-copy'
+import { startFromCopy, writeCopy } from './server-copy'
 
 export type LinkRole = 'none' | 'viewer' | 'editor'
 /** What the web server already knows when the page is made. */
 export type Known = {
   /** Null when there is no such design on the server, or it is private. */
-  design: { role: Role; linkRole: LinkRole; title: string; design: Design } | null
+  design: (ServerCopy & { role: Role; linkRole: LinkRole }) | null
   person: { id: string; name: string; isGuest: boolean } | null
   /** Whether this server has accounts at all. */
   accounts: boolean
@@ -141,10 +143,10 @@ export class OpenedDesign {
     if (title && title !== this.doc.title) this.doc.setTitle(title)
   }
 
-  /** The room has nothing yet, for example after "Duplicate". The server's copy is the start. */
+  /** The room has nothing yet, for example after "Duplicate" or before the owner's changes arrive. */
   private fillIfFresh(): void {
     const { design } = this.known
-    if (this.doc.isFresh && design) this.doc.fill(design.design, design.title)
+    if (design) startFromCopy(this.doc, design)
     this.state.set({ phase: 'ready' })
   }
 
@@ -177,7 +179,7 @@ export class OpenedDesign {
     this.saveTimer = undefined
     this.state.set({ saved: 'saving' })
     try {
-      const body = JSON.stringify({ title: this.doc.title, design: this.doc.read() })
+      const body = writeCopy(this.doc)
       // keepalive lets the request finish after the page has closed, but only allows small ones.
       const response = await fetch(`/api/designs/${this.id}`, { method: 'PUT', body, keepalive: body.length < 60_000 })
       if (!response.ok) throw new Error(`Not saved: ${response.status}`)

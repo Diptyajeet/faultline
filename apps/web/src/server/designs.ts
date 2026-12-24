@@ -21,7 +21,8 @@ export async function findAccess(db: Db, id: string, userId: string | null): Pro
 }
 
 /** Creates or updates a design. Returns false when the person may not write to it. */
-export async function saveDesign(db: Db, id: string, userId: string | null, content: { title: string; design: Design }): Promise<boolean> {
+export async function saveDesign(db: Db, id: string, userId: string | null, { title, design, document = null }: { title: string; design: Design; document?: string | null }): Promise<boolean> {
+  const content = { title, design, document }
   const access = await findAccess(db, id, userId)
   if (access) {
     if (access.role === 'viewer') return false
@@ -34,8 +35,8 @@ export async function saveDesign(db: Db, id: string, userId: string | null, cont
   return created.length > 0
 }
 
-export const listDesigns = (db: Db, userId: string): Promise<StoredDesign[]> =>
-  db.select().from(designs).where(eq(designs.ownerId, userId)).orderBy(desc(designs.updatedAt))
+export const listDesigns = (db: Db, userId: string): Promise<Pick<StoredDesign, 'id' | 'title' | 'design' | 'updatedAt'>[]> =>
+  db.select({ id: designs.id, title: designs.title, design: designs.design, updatedAt: designs.updatedAt }).from(designs).where(eq(designs.ownerId, userId)).orderBy(desc(designs.updatedAt))
 
 const mine = (id: string, userId: string) => and(eq(designs.id, id), eq(designs.ownerId, userId))
 

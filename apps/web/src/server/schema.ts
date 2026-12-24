@@ -76,6 +76,8 @@ export const designs = pgTable('designs', {
   ownerId: owner('owner_id'),
   title: text('title').notNull(),
   design: jsonb('design').$type<Design>().notNull(),
+  /** The Yjs document of this version. Null for copies that nobody has opened yet, and for very large ones. */
+  document: text('document'),
   /** What anyone who has the link may do. */
   linkRole: text('link_role').$type<LinkRole>().notNull().default('none'),
   createdAt: createdAt(),

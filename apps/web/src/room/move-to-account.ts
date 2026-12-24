@@ -4,6 +4,7 @@ import { Awareness } from 'y-protocols/awareness'
 import { forgetDesign, forgetEntry } from '@/lib/local-designs'
 import type { Pass } from './connection'
 import { RoomConnection } from './connection'
+import { writeCopy } from './server-copy'
 
 /** The same work must not be moved twice when the page renders twice. */
 let running: Promise<number> | null = null
@@ -30,8 +31,7 @@ async function moveOne(id: string): Promise<void> {
     await storage.whenSynced
     // Opened once and never used: not worth keeping.
     if (design.nodes.size === 0) return forgetDesign(id)
-    const body = JSON.stringify({ title: design.title, design: design.read() })
-    const response = await fetch(`/api/designs/${id}`, { method: 'PUT', body })
+    const response = await fetch(`/api/designs/${id}`, { method: 'PUT', body: writeCopy(design) })
     if (!response.ok) throw new Error(`Not moved: ${response.status}`)
     await sendToRoom(id, design)
     forgetEntry(id)
@@ -41,11 +41,7 @@ async function moveOne(id: string): Promise<void> {
   }
 }
 
-/**
- * Gives the room this device's document itself. Otherwise another device would
- * start the room from the copy on the web server, and later two histories of
- * the same design would have to be merged.
- */
+/** Gives the room this device's document at once, so that it does not depend on the copy on the web server. */
 async function sendToRoom(id: string, design: DesignDoc): Promise<void> {
   const awareness = new Awareness(design.doc)
   awareness.setLocalState(null)

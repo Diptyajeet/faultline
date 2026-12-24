@@ -132,7 +132,7 @@ export class Room extends DurableObject<Env> {
     switch (decoding.readVarUint(decoder)) {
       case Message.Sync: {
         const type = decoding.readVarUint(decoder)
-        if (type === sync.messageYjsSyncStep1) return socket.send(message(Message.Sync, (encoder) => sync.readSyncStep1(decoder, encoder, this.doc)))
+        if (type === sync.messageYjsSyncStep1) return answer(socket, message(Message.Sync, (encoder) => sync.readSyncStep1(decoder, encoder, this.doc)))
         // Everything else changes the document. This check is what makes a viewer a viewer.
         if (!canWrite(visitor.role)) return
         if (this.saved.size > ROOM_LIMITS.documentBytes && !this.shrink()) return socket.close(CloseCode.TooLarge, 'The design is too large')
@@ -144,7 +144,7 @@ export class Room extends DurableObject<Env> {
         return
       case Message.Clock: {
         const theirs = decoding.readVarUint(decoder)
-        return socket.send(message(Message.Clock, (encoder) => {
+        return answer(socket, message(Message.Clock, (encoder) => {
           encoding.writeVarUint(encoder, theirs)
           encoding.writeVarUint(encoder, Date.now())
         }))
@@ -243,6 +243,11 @@ export class Room extends DurableObject<Env> {
     this.allowance.set(socket, { left: next, at: now })
     return next >= 0
   }
+}
+
+/** Somebody who has just left may still have questions on the way. Their changes count, but nobody hears an answer. */
+function answer(socket: WebSocket, data: Uint8Array): void {
+  if (socket.readyState === WebSocket.OPEN) socket.send(data)
 }
 
 function message(type: number, write?: (encoder: encoding.Encoder) => void): Uint8Array {

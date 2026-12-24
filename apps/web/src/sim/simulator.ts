@@ -72,6 +72,11 @@ export class Simulator {
   follow(run: RunRecord | null): void {
     const isNew = run?.runId !== this.run?.runId
     this.run = run
+    // Loaded before the first run, so that a run can also start after the connection is lost.
+    if (!this.worker) {
+      this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+      this.worker.onmessage = ({ data }: MessageEvent<FromWorker>) => this.receive(data)
+    }
     if (!run) {
       this.recording = null
       this.simTime = 0
@@ -94,10 +99,6 @@ export class Simulator {
   }
 
   private start(run: RunRecord): void {
-    if (!this.worker) {
-      this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-      this.worker.onmessage = ({ data }: MessageEvent<FromWorker>) => this.receive(data)
-    }
     this.recording = null
     this.requested = 0
     this.shownFrame = -1

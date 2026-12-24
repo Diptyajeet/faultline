@@ -55,15 +55,15 @@ The browser tests need a browser once: `pnpm --filter @faultline/web exec playwr
 
 ## Measured results
 
-Intel Core Ultra 5 125H, 16 GB RAM, Windows 11, 2026-12-24. [BENCHMARKS.md](docs/BENCHMARKS.md) has the commands and conditions.
+Intel Core Ultra 5 125H, 16 GB RAM, Windows 11, 2026-12-24. [BENCHMARKS.md](docs/BENCHMARKS.md) has the commands and conditions. The last column shows the slowest repetition while other programs kept the computer busy.
 
-| Measure | Result |
-|---|---|
-| Engine speed in a Web Worker | 1,416,306 events a second |
-| Drawing 50 components and about 2,000 dots | 60 frames a second |
-| Jumping to any moment of a 10-minute run | p95 32 ms |
-| An edit reaches another person, 25 people in a room, all on one computer | p95 50.4 ms |
-| Landing page on an imitated slow phone | LCP 0.79 s, CLS 0.001 |
+| Measure | Result | Busy computer |
+|---|---|---|
+| Engine speed in a Web Worker | 1,416,306 events a second | not repeated |
+| Drawing 50 components and about 2,000 dots | 60 frames a second | 54, with half the dots |
+| Jumping to any moment of a 10-minute run | p95 32 ms | p95 32 ms |
+| An edit reaches another person, 25 people in a room, all on one computer | p95 50.4 ms | p95 108.3 ms |
+| Landing page on an imitated slow phone | LCP 0.79 s, CLS 0.001 | LCP 1.10 s, CLS 0.001 |
 
 The engine is also checked against queueing theory: average waiting times agree with the M/M/1 and M/M/c formulas within 4%.
 

@@ -9,7 +9,7 @@ import { isWithinLimit, visitorAddress } from '@/server/limit'
 import { notFound, readJson, refuse } from '@/server/request'
 import { deleteRoom } from '@/server/rooms'
 
-const body = z.strictObject({ title: nameSchema, design: designSchema })
+const body = z.strictObject({ title: nameSchema, design: designSchema, document: z.base64().nullable() })
 
 /** Saves a design. The first time, it is created and belongs to whoever saves it. */
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {

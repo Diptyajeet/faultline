@@ -16,7 +16,7 @@ const BREAKABLE = [
 export default function Home() {
   return (
     <>
-      <SiteHeader><AccountLinks /><a href="/new" className="button">New design</a></SiteHeader>
+      <SiteHeader><AccountLinks />{/* Phones cannot edit designs. They have the templates below. */}<a href="/new" className="button max-sm:hidden">New design</a></SiteHeader>
       <main className="mx-auto max-w-6xl px-5 pb-24">
         <div className="grid items-end gap-x-10 gap-y-3 pt-6 pb-7 md:grid-cols-[1.5fr_1fr]">
           <h1 className="text-[clamp(2.4rem,6vw,4.4rem)] leading-[0.98] tracking-[-0.025em]">In five seconds, this database dies.</h1>

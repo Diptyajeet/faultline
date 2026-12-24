@@ -37,6 +37,10 @@ The two servers share only a secret. The room server never asks the database.
 
 After one hour the room asks for a new token. When the owner changes the link role, everybody must reconnect at once, and a removed person gets no new token. One gap remains: a token signed just before stays valid for up to two minutes ([SECURITY.md](SECURITY.md)).
 
+### When the room is still empty
+
+A visitor can arrive before the owner's document has reached the room. Then the visitor starts from the copy on the web server ([server-copy.ts](../apps/web/src/room/server-copy.ts)). That copy contains the Yjs document itself, not only its contents. This matters: a new document with equal contents would be a second history. Yjs would keep one version of each component, and the changes made to the other would be lost.
+
 ## Losing the connection
 
 Work goes on, because the document is on the device. [connection.ts](../apps/web/src/room/connection.ts) tries again after growing, random waiting times, so that a whole room does not come back in the same moment. After reconnecting, the comparison of step 4 sends whatever is missing in both directions. There is no list of unsent changes that could get lost.

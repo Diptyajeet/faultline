@@ -13,6 +13,21 @@ Every number comes from a script in this repository. Machine: Intel Core Ultra 5
 | Editor memory while a run plays for 10 minutes | no steady growth | between 11.4 and 12.7 MB, 12.5 MB after 1 minute, 11.7 MB after 10 | `pnpm bench:browser memory` | 2026-12-24 |
 | Engine speed in Node 24.11.1 | none | 1,367,064 events a second | `pnpm bench:engine` | 2026-12-24 |
 
+### On a busy computer
+
+The table shows runs while little else was going on. The same measurements were repeated later that day, with version 1.0.0 and while other programs used 15 to 35% of the processor:
+
+| Measure | Results | Runs |
+|---|---|---|
+| An edit reaches another person, p95 | 77.2, 83.3 and 108.3 ms | 3 |
+| Drawing | 59.4 and 53.7 frames a second. In the second run the app reduced the dots to 1,033 | 2 |
+| Scrubbing, p95 | 32 ms | 1 |
+| Landing page, LCP | 1.05 and 1.10 s | 2 |
+
+An older version, measured in between, was slowed down in the same way. So the load of the computer explains the difference, and only drawing falls below its target.
+
+### Conditions
+
 Each engine result is the median of three runs of five seconds on the design in `packages/engine/bench/design.ts`, with snapshots on.
 
 The room test runs the server and all 25 people on this one computer, so it contains no internet delay. Everyone moves their cursor 15 times a second and makes one edit a second. Other programs were running on the computer.
