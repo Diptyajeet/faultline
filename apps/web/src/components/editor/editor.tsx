@@ -51,8 +51,11 @@ function Workspace({ toolbar, notice, watchers, onPointer, overlay, children }: 
     if (selected.length > 0) setDetailsOpen(true)
   }, [selected])
   useEffect(() => {
-    // Browser tests compare the state of two pages through this.
-    Object.assign(window, { faultline: { hashAt: (time: number) => simulator.hashAt(time), simTime: () => simulator.simTime, design: () => doc.read() } })
+    // Browser tests and benchmarks look at the state of the page through this.
+    Object.assign(window, { faultline: {
+      hashAt: (time: number) => simulator.hashAt(time), simTime: () => simulator.simTime, design: () => doc.read(),
+      dots: () => simulator.dotsShown, computedUntil: () => simulator.computedUntil,
+    } })
   }, [doc, simulator])
 
   return (

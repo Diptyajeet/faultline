@@ -23,6 +23,8 @@ export class Simulator {
   versionMismatch = false
   /** Difference between the server's clock and this one, in milliseconds. */
   clockOffset = 0
+  /** Dots on the canvas right now. Only measured, never used. */
+  dotsShown = 0
 
   private worker: Worker | null = null
   private job = 0

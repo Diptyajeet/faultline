@@ -69,3 +69,13 @@ Limits read on 2026-12-24 in the documentation of Durable Objects: 100,000 reque
 | Rows: 100,000 written | at most one a second for each room being edited, and one more for merging | about 14 hours of constant editing a day |
 
 So the plan is fine for a portfolio project and small groups. When a limit is reached, the editor says that live collaboration is unavailable and keeps working on the device.
+
+## Challenges and polish
+
+- **Scores come only from the server.** The browser sends a design, never a result. Five fixed seeds are run, and every goal must be reached with each of them. The worst run counts.
+- **Limits for scoring:** 6 million events, 8 seconds, two at once in each server process and 20 attempts a minute for each address. The known solutions need under one second.
+- **The outside world is fixed.** Players cannot change the traffic, make the required work faster, or use a queue where people wait for an answer. Without these rules the cheapest answer would be to remove the work.
+- **Points:** 70 for reaching every goal, and up to 30 more for spending less, with all 30 for half of the budget. Without passing, at most 60.
+- **Practice uses the first seed.** Faults are the same in every run of a challenge.
+- **The number of dots adapts in both directions.** One long pause used to halve the dots for good. Now a pause counts little, and the dots come back when drawing is smooth.
+- **Close markers on the timeline become one,** because overlapping buttons are hard to hit.

@@ -8,8 +8,8 @@ Read this first when you continue the work.
 | M2 Editor | done |
 | M3 Time travel | done |
 | M4 Multiplayer and accounts | done |
-| M5 Challenges and polish | in progress |
-| M6 Reviewer | |
+| M5 Challenges and polish | done, except the ten-minute memory result |
+| M6 Reviewer | in progress |
 | M7 Release | |
 
 ## Commands

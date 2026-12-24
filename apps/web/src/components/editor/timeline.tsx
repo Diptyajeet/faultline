@@ -60,19 +60,25 @@ export function Timeline() {
   const length = timelineLength(Math.max(simulator.simTime, run?.playback.simTime ?? 0))
   const events = recording?.events
   const markers = useMemo(() => (run && events ? findMarkers(events, makeNamer(run.design)) : []), [events, run])
-  const [width, setWidth] = useState(1000)
-  const groups = useMemo(() => groupMarkers(markers, width / length), [markers, width, length])
+  /** Remembered, because asking the browser for it makes it lay out the whole page. */
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  const groups = useMemo(() => groupMarkers(markers, (size.width || 1000) / length), [markers, size.width, length])
 
   useEffect(() => {
     const element = canvas.current
     if (!element) return
-    const draw = (): void => {
-      setWidth(element.clientWidth)
-      drawTrace(element, simulator.recording, simulator.simTime, length)
-    }
-    draw()
-    const watcher = new ResizeObserver(draw)
+    const watcher = new ResizeObserver(([{ contentRect }]) => setSize({ width: contentRect.width, height: contentRect.height }))
     watcher.observe(element)
+    return () => watcher.disconnect()
+  }, [])
+  // Draws after every step of the simulation, and whenever the theme changes.
+  useEffect(() => {
+    const element = canvas.current
+    if (!element || size.width === 0) return
+    const draw = (): void => drawTrace(element, size, simulator.recording, simulator.simTime, length)
+    draw()
+    const watcher = new MutationObserver(draw)
+    watcher.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     return () => watcher.disconnect()
   })
 
@@ -142,9 +148,8 @@ export function MarkerShape({ kind }: { kind: Marker['kind'] }) {
   )
 }
 
-function drawTrace(canvas: HTMLCanvasElement, recording: Recording | null, simTime: number, length: number): void {
+function drawTrace(canvas: HTMLCanvasElement, { width, height }: { width: number; height: number }, recording: Recording | null, simTime: number, length: number): void {
   const ratio = window.devicePixelRatio
-  const { clientWidth: width, clientHeight: height } = canvas
   if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)

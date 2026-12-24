@@ -8,12 +8,39 @@ import type { Curve } from './geometry'
 import { curveBetween, pointOn } from './geometry'
 import { useDesign, useSession } from './session'
 
-const MAX_DOTS = 2000
-const MIN_DOTS = 250
+/** Includes about a tenth that has just arrived, so 2000 can really be visible. */
+export const MAX_DOTS = 2400
+export const MIN_DOTS = 300
 /** More than this on one wire looks like a solid line and not like traffic. */
 const MAX_DOTS_PER_WIRE = 64
 /** How long a dot travels, in real milliseconds. Real latencies are far too short to see. */
 const TRAVEL_MS = 900
+
+/**
+ * Decides how many dots this device can draw. The simulation itself is never reduced.
+ * It watches the average time between two pictures. One long pause, for
+ * example while a run starts, says nothing about drawing, so it counts little.
+ */
+export class DotBudget {
+  dots = MAX_DOTS
+  private average = 16
+  private smooth = 0
+  /** How many smooth pictures it takes to try more dots again. Grows, so the number does not go up and down for ever. */
+  private patience = 240
+
+  drawn(gapMs: number): void {
+    this.average = this.average * 0.95 + Math.min(50, gapMs) * 0.05
+    this.smooth = this.average < 20 ? this.smooth + 1 : 0
+    if (this.average > 24 && this.dots > MIN_DOTS) {
+      this.dots /= 2
+      this.average = 16
+      this.patience *= 2
+    } else if (this.smooth > this.patience && this.dots < MAX_DOTS) {
+      this.dots *= 2
+      this.smooth = 0
+    }
+  }
+}
 
 /** A repeatable value in [0, 1) for a connection and a frame, so a moment always looks the same. */
 function scatter(edge: number, frame: number, salt: number): number {
@@ -127,20 +154,12 @@ export function TrafficLayer({ vertical }: { vertical: boolean }) {
       })
       themeWatcher.observe(document.documentElement, { attributeFilter: ['data-theme'] })
 
-      let budget = MAX_DOTS
-      let slowness = 0
+      const budget = new DotBudget()
       let lastPaint = 0
       const paint = (): void => {
         const { recording, simTime, speed, playing } = simulator
-        // On a slow device draw fewer dots. The simulation itself is never reduced.
         const start = performance.now()
-        if (playing && lastPaint > 0) {
-          slowness = slowness * 0.95 + (start - lastPaint) * 0.05
-          if (slowness > 24 && budget > MIN_DOTS) {
-            budget = Math.max(MIN_DOTS, budget / 2)
-            slowness = 0
-          }
-        }
+        if (playing && lastPaint > 0) budget.drawn(start - lastPaint)
         lastPaint = playing ? start : 0
 
         const viewport = flow.getViewport()
@@ -153,7 +172,7 @@ export function TrafficLayer({ vertical }: { vertical: boolean }) {
             const to = flow.getNode(edge.to)?.position
             return from && to && recording.has(edge.id) ? curveBetween(from, to, vertical) : null
           })
-          setPerDot(placeDots(recording, curves, edges.current.map((edge) => edge.id), simTime, speed, budget, (x, y, failed) => {
+          setPerDot(placeDots(recording, curves, edges.current.map((edge) => edge.id), simTime, speed, budget.dots, (x, y, failed) => {
             const pool = pools[failed ? 1 : 0]
             if (pool.used === MAX_DOTS) return
             const dot = pool.dots[pool.used++]
@@ -165,6 +184,7 @@ export function TrafficLayer({ vertical }: { vertical: boolean }) {
           for (let i = pool.used; i < pool.before; i++) pool.dots[i].x = -1e6
           pool.before = pool.used
         }
+        simulator.dotsShown = pools[0].used + pools[1].used
         app.render()
       }
       const removePaint = simulator.onPaint(paint)
