@@ -7,8 +7,8 @@ Read this first when you continue the work.
 | M1 Engine | done |
 | M2 Editor | done |
 | M3 Time travel | done |
-| M4 Multiplayer and accounts | in progress |
-| M5 Challenges and polish | |
+| M4 Multiplayer and accounts | done |
+| M5 Challenges and polish | in progress |
 | M6 Reviewer | |
 | M7 Release | |
 
@@ -20,7 +20,7 @@ Read this first when you continue the work.
 
 - `pnpm dev` starts the app. `pnpm build`, then `pnpm --filter @faultline/web test:e2e` tests the production build
 
-If a program already uses port 3000, start with `pnpm --filter @faultline/web exec next dev -p 3210`.
+`pnpm dev` starts the web app and the realtime server and prints the address. If a port is taken, it uses the next one. `pnpm bench:room` measures a room with 25 people.
 
 ## Known problems
 

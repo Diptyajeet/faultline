@@ -54,7 +54,7 @@ export function DesignGrid({ cards, actions }: { cards: Card[]; actions: CardAct
         {found.map((card) => (
           <li key={card.id} className="group relative rounded-lg border border-line bg-surface transition-colors hover:border-line-strong">
             <a href={`/design/${card.id}`} className="block rounded-lg">
-              <div className="aspect-[16/9] border-b border-line bg-ground p-3">{card.design && <Thumbnail design={card.design} />}</div>
+              <div className="aspect-[16/9] overflow-hidden rounded-t-lg border-b border-line bg-ground p-3">{card.design && <Thumbnail design={card.design} />}</div>
               <span className="block truncate pt-2.5 pr-11 pl-3.5 text-[15px] font-medium">{card.title}</span>
               <span className="caption block px-3.5 pb-3">{new Date(card.changedAt).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </a>

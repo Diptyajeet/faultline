@@ -127,7 +127,7 @@ export function Canvas({ watchers = NOBODY, onPointer, children, embedded = fals
         nodesDraggable={canEdit} nodesConnectable={canEdit} edgesReconnectable={false}
         // Deleting goes through the document, so that it can be undone.
         deleteKeyCode={null} selectionKeyCode="Shift" multiSelectionKeyCode={['Shift', 'Meta', 'Control']} selectionMode={SelectionMode.Partial}
-        connectionRadius={36} minZoom={0.2} maxZoom={2} fitView fitViewOptions={{ padding: '12%', maxZoom: 1.15 }}
+        connectionRadius={36} minZoom={0.2} maxZoom={2} fitView fitViewOptions={{ padding: '7%', maxZoom: 1.15 }}
         zoomOnScroll={!embedded} panOnDrag={!embedded || undefined} preventScrolling={!embedded} zoomOnDoubleClick={false}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--line)" />

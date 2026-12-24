@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "bench:room": "pnpm --filter @faultline/realtime bench",
     "bench:engine": "pnpm --filter @faultline/engine bench",
     "dev": "node scripts/dev.mjs",
     "build": "pnpm --filter @faultline/web build",

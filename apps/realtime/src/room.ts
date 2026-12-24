@@ -21,6 +21,11 @@ type Visitor = {
 
 /** Changes are saved together once a second. If the room dies before that, clients send them again. */
 const SAVE_DELAY_MS = 1000
+/**
+ * Cursors are collected for this long and passed on together. One by one, 25
+ * people who move 15 times a second would cause 9000 messages a second.
+ */
+const PRESENCE_DELAY_MS = 40
 
 /**
  * One shared design. The room keeps the document, passes changes on, and
@@ -35,6 +40,9 @@ export class Room extends DurableObject<Env> {
   private saved!: RoomStorage
   private unsaved: Uint8Array[] = []
   private saveTimer: ReturnType<typeof setTimeout> | null = null
+  /** The newest awareness of everyone who moved since the last round, by client id. */
+  private moved = new Map<number, Uint8Array>()
+  private presenceTimer: ReturnType<typeof setTimeout> | null = null
   private readonly allowance = new Map<WebSocket, { left: number; at: number }>()
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -124,7 +132,7 @@ export class Room extends DurableObject<Env> {
         return
       }
       case Message.Awareness:
-        if (this.isOwnAwareness(socket, visitor, decoding.readVarUint8Array(decoder))) this.broadcast(data, socket)
+        this.takePresence(socket, visitor, decoding.readVarUint8Array(decoder))
         return
       case Message.Clock: {
         const theirs = decoding.readVarUint(decoder)
@@ -136,22 +144,43 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  /** People may only speak for themselves, under the name in their token. */
-  private isOwnAwareness(socket: WebSocket, visitor: Visitor, update: Uint8Array): boolean {
-    if (update.length > ROOM_LIMITS.awarenessBytes) return false
+  private takePresence(socket: WebSocket, visitor: Visitor, update: Uint8Array): void {
+    if (update.length > ROOM_LIMITS.awarenessBytes) return
     const decoder = decoding.createDecoder(update)
-    if (decoding.readVarUint(decoder) !== 1) return false
+    // An update is a number of entries and then the entries. People send one: their own.
+    if (decoding.readVarUint(decoder) !== 1) return
+    const entry = update.subarray(decoder.pos)
+    const clientId = this.checkEntry(socket, visitor, decoder)
+    if (clientId === null) return
+    this.moved.set(clientId, entry)
+    this.presenceTimer ??= setTimeout(() => this.passPresenceOn(), PRESENCE_DELAY_MS)
+  }
+
+  private passPresenceOn(): void {
+    this.presenceTimer = null
+    const entries = [...this.moved.values()]
+    this.moved.clear()
+    if (entries.length === 0) return
+    const update = encoding.createEncoder()
+    encoding.writeVarUint(update, entries.length)
+    for (const entry of entries) encoding.writeUint8Array(update, entry)
+    // It also goes back to those who moved. They ignore what they already know.
+    this.broadcast(message(Message.Awareness, (encoder) => encoding.writeVarUint8Array(encoder, encoding.toUint8Array(update))), null)
+  }
+
+  /** People may only speak for themselves, under the name in their token. Returns their client id, or null. */
+  private checkEntry(socket: WebSocket, visitor: Visitor, decoder: decoding.Decoder): number | null {
     const clientId = decoding.readVarUint(decoder)
     decoding.readVarUint(decoder)
     const state = JSON.parse(decoding.readVarString(decoder)) as { user?: { id?: unknown; name?: unknown } } | null
-    if (state && (state.user?.id !== visitor.user || state.user.name !== visitor.name)) return false
+    if (state && (state.user?.id !== visitor.user || state.user.name !== visitor.name)) return null
     if (visitor.clientId === undefined) {
       const isTaken = this.ctx.getWebSockets().some((other) => other !== socket && (other.deserializeAttachment() as Visitor | null)?.clientId === clientId)
-      if (isTaken) return false
+      if (isTaken) return null
       socket.serializeAttachment({ ...visitor, clientId } satisfies Visitor)
-      return true
+      return clientId
     }
-    return visitor.clientId === clientId
+    return visitor.clientId === clientId ? clientId : null
   }
 
   private readonly onDocumentChange = (update: Uint8Array, origin: unknown): void => {
@@ -174,6 +203,7 @@ export class Room extends DurableObject<Env> {
   private leave(socket: WebSocket): void {
     this.allowance.delete(socket)
     const clientId = (socket.deserializeAttachment() as Visitor | null)?.clientId
+    if (clientId !== undefined) this.moved.delete(clientId)
     if (clientId !== undefined) this.broadcast(message(Message.Left, (encoder) => encoding.writeVarUint(encoder, clientId)), socket)
     if (this.ctx.getWebSockets().every((other) => other === socket || other.readyState !== WebSocket.OPEN)) this.save()
   }

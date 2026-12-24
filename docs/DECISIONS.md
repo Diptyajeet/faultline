@@ -42,3 +42,30 @@ Newest at the bottom. Each entry says what was chosen, what else was possible, a
 - **A replay is the run record, not a recording.** It holds the design, the seed and the faults, a few kilobytes in all, and every browser computes the run again.
 - **A replay opens at the moment where it was saved,** paused, so the markers and the explanation are there at once.
 - **Replays on the device are kept in local storage,** at most 40. They are too small to need IndexedDB.
+
+## Rooms and accounts
+
+- **Own room server and client instead of y-partyserver.** Both together are about 500 lines on top of y-protocols. That gives full control over viewer checks, limits, hibernation and clocks, and every line can be explained.
+- **Two roles by link.** The owner chooses what anyone with the link may do: nothing, watch or edit. There are no invitations by email, because that needs an email service.
+- **A changed role takes effect at once.** The web server asks the room to close its connections, and everyone comes back with a new token. A connection also ends after one hour.
+- **Tokens travel as a WebSocket subprotocol,** because browsers cannot set headers there and addresses end up in logs.
+- **Cursors are combined for 40 ms in the room.** Sent one by one, 25 people cause about 9000 messages a second, and in our test the room could not keep up.
+- **Private and unknown designs give the same page.** Nobody can find out whether an id exists.
+- **Names in a room come from the token.** The room refuses awareness that uses another person's name.
+- **The web server keeps a copy of each design** for the dashboard, for sharing and for starting a new room. The room's document is ahead of it by a second or two.
+- **Guests become anonymous users only when they share.** Their work is deleted after 30 quiet days, and moves to their account if they sign up.
+- **No email service, so no address check and no "forgot password".** Listed under limitations.
+- **Postgres through `pg`** and not Neon's own driver. It works with any Postgres.
+- **Extra packages:** pg, drizzle-kit, lib0 and y-protocols (used by Yjs itself), wrangler, @cloudflare/vitest-plugin, @cloudflare/workers-types.
+
+### Will the free plan of Cloudflare do?
+
+Limits read on 2026-12-24 in the documentation of Durable Objects: 100,000 requests, 13,000 GB-s and 100,000 written rows a day. Twenty incoming messages count as one request.
+
+| Limit | Our use | Enough for |
+|---|---|---|
+| Requests: 2,000,000 messages a day | at most 20 messages a second for each person who is moving something | 27 hours of constant movement a day, shared by everyone |
+| Duration: 13,000 GB-s | 0.125 GB while a room is awake, nothing while it hibernates | 28 hours of active rooms a day |
+| Rows: 100,000 written | at most one a second for each room being edited, and one more for merging | about 14 hours of constant editing a day |
+
+So the plan is fine for a portfolio project and small groups. When a limit is reached, the editor says that live collaboration is unavailable and keeps working on the device.

@@ -47,7 +47,7 @@ export function useShortcuts(): void {
         '.': () => stepFrames(session, 1),
         k: selected ? () => injectFault(session, isEdge ? 'cutConnection' : 'killComponent', selected) : undefined,
         h: selected ? () => injectFault(session, 'heal', selected) : undefined,
-        f: () => void flow.fitView({ padding: '12%', duration: 250 }),
+        f: () => void flow.fitView({ padding: '7%', duration: 250 }),
         c: () => ui.set({ charts: !ui.get().charts }),
         l: () => ui.set({ dialog: 'list' }),
         '?': () => ui.set({ dialog: 'shortcuts' }),

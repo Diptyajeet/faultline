@@ -9,10 +9,11 @@
  */
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { removeFolder, stopTree } from './stop.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const has = (name) => process.argv.includes(`--${name}`)
@@ -48,12 +49,13 @@ const env = {
   ROOM_SECRET: secrets.room,
   NEXT_TELEMETRY_DISABLED: '1',
   WRANGLER_SEND_METRICS: 'false',
+  WRANGLER_HIDE_BANNER: 'true',
   ...process.env,
 }
 
 /** With --memory the rooms still need a folder. It is new each time and removed at the end. */
 const roomsFolder = join(root, '.data', has('memory') ? `rooms-${process.pid}` : 'rooms')
-if (has('memory')) process.on('exit', () => rmSync(roomsFolder, { recursive: true, force: true, maxRetries: 5 }))
+if (has('memory')) process.on('exit', () => removeFolder(roomsFolder))
 
 const children = []
 function run(folder, script, args) {
@@ -66,7 +68,7 @@ let stopping = false
 function stop(code) {
   if (stopping) return
   stopping = true
-  children.forEach((child) => child.kill())
+  children.forEach(stopTree)
   process.exitCode = code
 }
 process.on('SIGINT', () => stop(0))

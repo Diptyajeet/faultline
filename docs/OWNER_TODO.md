@@ -13,3 +13,42 @@ Steps that need your accounts, in this order. Everything else already works loca
 1. On vercel.com choose "Add New", then "Project", and pick the repository.
 2. Set **Root Directory** to `apps/web`. Vercel finds pnpm and Next.js by itself.
 3. Press Deploy. Without any settings, the landing page and single-player editor work.
+
+At this point the app is online for single players. The next steps add accounts and rooms.
+
+## 3. Database on Neon
+
+1. On neon.com create a project and copy the **pooled** connection string.
+2. In PowerShell, in this folder, create the tables:
+   `$env:DATABASE_URL = "<connection string>"; pnpm db:migrate`
+
+## 4. Realtime server on Cloudflare
+
+1. Create a free account on cloudflare.com.
+2. In `apps/realtime/wrangler.jsonc`, change `ALLOWED_ORIGINS` to the address of your web app, for example `https://faultline.vercel.app`.
+3. Run `pnpm --filter @faultline/realtime exec wrangler login`, then `pnpm --filter @faultline/realtime run deploy`. Note the address it prints.
+4. Make a secret: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+5. Store it: `pnpm --filter @faultline/realtime exec wrangler secret put ROOM_SECRET`
+
+## 5. Settings on Vercel
+
+Under Settings, Environment Variables, add these and then deploy again:
+
+| Name | Value |
+|---|---|
+| `BETTER_AUTH_URL` | address of the web app, with https |
+| `BETTER_AUTH_SECRET` | another random secret, made like the one in step 4 |
+| `DATABASE_URL` | the connection string from step 3 |
+| `REALTIME_URL` | the address from step 4 |
+| `ROOM_SECRET` | the same secret as in step 4 |
+
+## 6. Sign in with GitHub (optional)
+
+1. On GitHub, open Settings, Developer settings, OAuth Apps, New OAuth App.
+2. Homepage: the address of the web app. Callback: `<address>/api/auth/callback/github`.
+3. Add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on Vercel and deploy again. The button appears by itself.
+
+## 7. Check the result
+
+1. Open the site in two different browsers, share a design by link, and move something.
+2. Create an account and check that a design made before is in it.

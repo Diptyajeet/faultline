@@ -131,7 +131,7 @@ describe('presence', () => {
     const bob = await TestClient.join(room, 'editor', 'bob')
     await vi.waitFor(() => expect(ada.count(Message.Hello)).toBe(1))
     ada.awareness(11, 2, state)
-    await vi.waitFor(() => expect(bob.count(Message.Awareness)).toBe(1))
+    await vi.waitFor(() => expect([...bob.people()]).toEqual([11]))
     ada.socket.close(1000)
     await vi.waitFor(() => expect(bob.count(Message.Left)).toBe(1))
   })
@@ -140,12 +140,14 @@ describe('presence', () => {
     const room = newId()
     const [ada, eve] = [await TestClient.join(room, 'editor', 'ada'), await TestClient.join(room, 'editor', 'eve')]
     ada.awareness(11, 1, state)
-    await vi.waitFor(() => expect(eve.count(Message.Awareness)).toBe(1))
+    await vi.waitFor(() => expect([...eve.people()]).toEqual([11]))
     eve.awareness(11, 5, { user: { id: 'eve', name: 'eve' } })
     eve.awareness(12, 1, state)
-    await eve.settled()
-    await ada.settled()
-    expect(ada.count(Message.Awareness)).toBe(0)
+    // This one is allowed. When it arrives, the faked ones before it would have arrived too.
+    eve.awareness(13, 1, { user: { id: 'eve', name: 'eve' } })
+    await vi.waitFor(() => expect(ada.people().has(13)).toBe(true))
+    expect([...ada.people()].sort()).toEqual([11, 13])
+    expect(ada.seen.filter(({ type, decoder }) => type === Message.Awareness && new TextDecoder().decode(decoder.arr).includes('eve'))).toHaveLength(1)
   })
 })
 

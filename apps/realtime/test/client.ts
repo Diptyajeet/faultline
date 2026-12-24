@@ -81,6 +81,21 @@ export class TestClient {
     await vi.waitFor(() => expect(count()).toBeGreaterThan(before))
   }
 
+  /** Client ids of everyone whose cursor or name was received. */
+  people(): Set<number> {
+    const found = new Set<number>()
+    for (const { type, decoder } of this.seen) {
+      if (type !== Message.Awareness) continue
+      const update = decoding.createDecoder(decoding.readVarUint8Array(decoding.clone(decoder)))
+      for (let left = decoding.readVarUint(update); left > 0; left--) {
+        found.add(decoding.readVarUint(update))
+        decoding.readVarUint(update)
+        decoding.readVarString(update)
+      }
+    }
+    return found
+  }
+
   count(type: number): number {
     return this.seen.filter((each) => each.type === type).length
   }

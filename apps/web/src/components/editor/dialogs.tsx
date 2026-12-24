@@ -59,7 +59,7 @@ function useCommands(): Command[] {
   if (selected.length > 0 && canEdit) commands.push({ name: 'Delete selected', keys: 'Delete', run: () => removeSelected(session) })
   commands.push(
     { name: 'Select everything', keys: 'Ctrl A', run: () => ui.set({ selected: design.nodes.map((node) => node.id) }) },
-    { name: 'Show the whole design', keys: 'F', run: () => void flow.fitView({ padding: '12%', duration: 250 }) },
+    { name: 'Show the whole design', keys: 'F', run: () => void flow.fitView({ padding: '7%', duration: 250 }) },
     { name: 'Show or hide charts', keys: 'C', run: () => ui.set({ charts: !ui.get().charts }) },
     { name: 'Open the list view', keys: 'L', run: () => ui.set({ dialog: 'list' }) },
     { name: 'Open saved replays', run: () => ui.set({ dialog: 'replays' }) },
