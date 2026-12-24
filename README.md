@@ -1,80 +1,163 @@
+<div align="center">
+
 # Faultline
 
-Draw a system, send it traffic, break something, and see why it fails. Alone or together, in the browser.
+**Design a system, send it traffic, break it, and see exactly why it fails.**
 
-![A database dies and takes the shop down. After going back in time and adding a replica, the same fault is survived.](docs/media/demo.gif)
+A multiplayer system design simulator that runs in the browser.
 
-Not deployed yet, so there is no live link. It runs on your computer with two commands.
+[![CI](https://github.com/Diptyajeet/faultline/actions/workflows/ci.yml/badge.svg)](https://github.com/Diptyajeet/faultline/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)](.nvmrc)
 
-> **A simplified teaching model.** Results show how designs behave in principle. They do not predict real production capacity or cloud bills.
+[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Results](#measured-results) · [Documentation](#documentation)
 
-## What it does
+<img src="docs/media/demo.gif" width="900" alt="A database dies and takes a shop down. After going back in time and adding a replica, the shop recovers from the same fault.">
 
-- **Build** with load balancers, services, databases, caches, queues and external APIs. Connections have timeouts, retries and circuit breakers.
-- **Break** it while it runs: kill a server, slow a database, cut a connection, send ten times the traffic.
-- **Go back in time.** Drag the timeline to any moment, add a fault there, and see another future.
-- **Understand it.** A short text says what failed first and how it spread.
-- **Work together.** Several people edit one design and watch the same run. Changes made offline are merged later.
-- **Find weak points.** Fixed rules find common mistakes, prove each one with a fault, and offer a fix.
-- **Solve six challenges** on a budget, scored by the server.
+<sub>A database dies and the whole shop fails. Go back in time, add a replica, and the shop recovers by itself.</sub>
 
-No account is needed. Without one, your work stays on your device.
+</div>
 
-## How it works
+## Why Faultline?
 
-Rooms share the recipe of a run (design, seed, faults) and not its results. Every browser computes the run itself and gets the same result, bit for bit.
+System design is usually learned from still diagrams. A diagram does not show what happens when a database slows down, or how retries turn a small problem into an outage.
 
-```mermaid
-flowchart LR
-  A[Your browser<br/>simulates in a Web Worker] <-->|design, seed, faults| R[Room<br/>Cloudflare Durable Object]
-  B[Another browser<br/>simulates the same run] <-->|design, seed, faults| R
-  A --> W[Next.js] --> P[(Postgres)]
-```
+In Faultline the diagram runs. You see the requests, cause the failure yourself, and test your fix against the same failure.
 
-[ARCHITECTURE.md](docs/ARCHITECTURE.md) follows one click through the whole system.
+> [!NOTE]
+> Faultline is a **simplified teaching model**. It shows how designs behave in principle. It does not predict real production capacity or cloud bills.
+
+## Features
+
+| | |
+|---|---|
+| **Build** | Connect load balancers, services, databases, caches, queues and external APIs. Set timeouts, retries and circuit breakers. |
+| **Break** | Kill a server, slow a database, cut a connection, or send ten times the traffic while the system runs. |
+| **Rewind** | Go back to any moment, add a fault there, and watch a different future. |
+| **Understand** | Read what failed first and how the failure spread. |
+| **Collaborate** | Edit a design and watch the same run together. Changes made offline are merged later. |
+| **Review** | Find common weak points, prove each one with a fault, and apply the suggested fix. |
+| **Practise** | Repair six failing systems on a budget. The server scores your design. |
+
+No account is needed. Until you share a design or sign in, it stays on your device.
+
+<table>
+<tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/editor-dark.png"><img src="docs/media/editor-light.png" alt="The editor after a database died, with an explanation of the failure"></picture></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/challenges-dark.png"><img src="docs/media/challenges-light.png" alt="The list of six challenges, each with a budget"></picture></td>
+</tr>
+<tr>
+<td align="center"><sub>The editor explains a failure step by step</sub></td>
+<td align="center"><sub>Six challenges, each with a budget</sub></td>
+</tr>
+</table>
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 22 or newer and pnpm (`npm install -g pnpm`). The commands are the same in PowerShell and on Linux. In the folder of the project:
+You need [Node.js](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io) (`npm install -g pnpm`).
 
-```
+```bash
+git clone https://github.com/Diptyajeet/faultline.git
+cd faultline
 pnpm install
 pnpm dev
 ```
 
-Open the address that it prints. There is nothing to configure: no accounts, no Docker, and no internet after the installation.
+Open the address that it prints. The web app, the realtime server and a local database start together. You need no accounts, no Docker and no settings.
 
-| Command | Purpose |
+**First thing to try:** choose the "Online shop" design and press **Prove it** under "Weak points".
+
+## How it works
+
+People in a room share the **recipe** of a run and not its results: the design, a random seed and the faults. Every browser simulates the run itself and gets the same result, bit for bit.
+
+```mermaid
+flowchart LR
+  A["Your browser<br/>simulates the run"] <-->|"design, seed, faults"| R["Room<br/>Cloudflare Durable Object"]
+  B["Another browser<br/>simulates the same run"] <-->|"design, seed, faults"| R
+  A -->|"accounts, saved designs"| W["Web server<br/>Next.js"]
+  W --> P[("Postgres")]
+```
+
+- **The simulation costs the server nothing.** It runs in a Web Worker in each browser.
+- **Going back is instant.** Showing another moment only reads stored measurements.
+- **Working offline is safe.** Designs are [Yjs](https://yjs.dev) documents, which merge changes in any order.
+
+[Architecture](docs/ARCHITECTURE.md) follows one click through the whole system.
+
+### Built with
+
+| Part | Technology |
 |---|---|
-| `pnpm test` | unit, property and integration tests |
-| `pnpm lint`, `pnpm typecheck` | static checks |
-| `pnpm build`, then `pnpm start` | the production version |
-| `pnpm --filter @faultline/web test:e2e` | tests in a real browser, after `pnpm build` |
+| Simulation engine | TypeScript without any dependencies |
+| Web app | Next.js, React, Tailwind CSS, React Flow, PixiJS |
+| Collaboration | Yjs, Cloudflare Durable Objects, WebSockets |
+| Accounts and data | Better Auth, Drizzle ORM, Postgres (PGlite for local work) |
+| Quality | Vitest, fast-check, Playwright, axe, ESLint, GitHub Actions |
 
-The browser tests need a browser once: `pnpm --filter @faultline/web exec playwright install chromium`.
+### Project structure
+
+```text
+apps/
+  web/          pages, editor, accounts and API
+  realtime/     room server for collaboration
+packages/
+  engine/       the simulation
+  shared/       schemas, shared document, reviewer
+  challenges/   challenges and scoring
+docs/           documentation
+```
 
 ## Measured results
 
-Intel Core Ultra 5 125H, 16 GB RAM, Windows 11, 2026-12-24. [BENCHMARKS.md](docs/BENCHMARKS.md) has the commands and conditions. The last column shows the slowest repetition while other programs kept the computer busy.
+Measured on a laptop (Intel Core Ultra 5 125H, 16 GB RAM, Windows 11) on 2026-12-24.
 
-| Measure | Result | Busy computer |
+| Measure | Quiet computer | Busy computer |
 |---|---|---|
-| Engine speed in a Web Worker | 1,416,306 events a second | not repeated |
-| Drawing 50 components and about 2,000 dots | 60 frames a second | 54, with half the dots |
-| Jumping to any moment of a 10-minute run | p95 32 ms | p95 32 ms |
-| An edit reaches another person, 25 people in a room, all on one computer | p95 50.4 ms | p95 108.3 ms |
-| Landing page on an imitated slow phone | LCP 0.79 s, CLS 0.001 | LCP 1.10 s, CLS 0.002 |
+| Simulation speed in a Web Worker | 1.4 million events a second | not measured |
+| Drawing 50 components with about 2,000 moving dots | 60 frames a second | 54, with half the dots |
+| Jumping to any moment of a 10-minute run (p95) | 32 ms | 32 ms |
+| An edit reaching another person, 25 people in one room (p95) | 50 ms | 108 ms |
 
-The engine is also checked against queueing theory: average waiting times agree with the M/M/1 and M/M/c formulas within 4%.
+The room test runs on one computer, so it contains no internet delay. [Benchmarks](docs/BENCHMARKS.md) has the commands, the conditions and all results.
+
+The engine is also checked against queueing theory. Its average waiting times agree with the M/M/1 and M/M/c formulas within 4%.
+
+## Development
+
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | start everything for development |
+| `pnpm lint` and `pnpm typecheck` | check the code |
+| `pnpm test` | run the unit, property and integration tests |
+| `pnpm build` and `pnpm start` | build and run the production version |
+| `pnpm --filter @faultline/web test:e2e` | run the browser tests, after `pnpm build` |
+
+The browser tests need a browser once: `pnpm --filter @faultline/web exec playwright install chromium`.
 
 ## Limitations
 
-- The model has no processor, memory or bandwidth, only slots and times. Prices are invented. [ENGINE.md](docs/ENGINE.md) lists the differences from reality.
-- No emails are sent, so addresses are not checked and a lost password cannot be reset.
+- There is no public website yet. [Deployment](docs/DEPLOYMENT.md) explains how to host it.
+- The model has no processor, memory or bandwidth limits, and its prices are invented. [Engine](docs/ENGINE.md) lists the differences from reality.
+- The app sends no email, so addresses are not verified and passwords cannot be reset.
 - On a phone you can watch and break a design, but not edit it.
-- The optional explanations by Claude were only tested with an imitated API, never with a real key.
-- It was built and tested on Windows. The Linux checks are written for GitHub Actions but have not run yet.
+- The optional AI explanations were only tested with an imitated API.
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Engine](docs/ENGINE.md) · [Collaboration](docs/COLLABORATION.md) · [Decisions](docs/DECISIONS.md) · [Security](docs/SECURITY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Study guide](docs/STUDY_GUIDE.md) · [Deployment](docs/OWNER_TODO.md) · [Changes](CHANGELOG.md)
+| Document | Contents |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | how a click becomes a shared simulation |
+| [Engine](docs/ENGINE.md) | the simulation, its components and its assumptions |
+| [Collaboration](docs/COLLABORATION.md) | merging, shared runs and reconnecting |
+| [Security](docs/SECURITY.md) | threats, protections and known gaps |
+| [Decisions](docs/DECISIONS.md) | choices and their reasons |
+| [Benchmarks](docs/BENCHMARKS.md) | measurements and how to repeat them |
+| [Study guide](docs/STUDY_GUIDE.md) | a reading order for the code and 25 questions with answers |
+| [Deployment](docs/DEPLOYMENT.md) | hosting it yourself |
+| [Changelog](CHANGELOG.md) | what changed in each version |
+
+## License
+
+[MIT](LICENSE) © 2026 Diptyajeet Kar

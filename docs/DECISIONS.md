@@ -99,4 +99,4 @@ So the plan is fine for a portfolio project and small groups. When a limit is re
 
 - **The pictures in the README are made by a script** (`pnpm media`), so they can be made again after a change. They are looked at by a person and not compared pixel by pixel, because fonts and graphics cards differ between computers. The accessibility tests open the same screens in both themes on every push.
 - **Extra package `sharp`,** only for development. Next.js already installs it. It turns the recorded pictures into a GIF, so no video program is needed.
-- **No license file.** Which rights to give away is the owner's choice.
+- **MIT license.** Anyone may use, change and share the code, as long as the license text stays with it.

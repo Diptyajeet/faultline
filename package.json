@@ -1,6 +1,10 @@
 {
   "name": "faultline-workspace",
   "version": "1.0.0",
+  "description": "A multiplayer system design simulator that runs in the browser",
+  "license": "MIT",
+  "author": "Diptyajeet Kar",
+  "repository": { "type": "git", "url": "git+https://github.com/Diptyajeet/faultline.git" },
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.10",

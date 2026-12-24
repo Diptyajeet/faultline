@@ -2,7 +2,7 @@
 
 Read this first when you continue the work.
 
-All milestones (M1 to M7) are done. This is version 1.0.0. What is left needs the owner's accounts: [OWNER_TODO.md](OWNER_TODO.md).
+All milestones (M1 to M7) are done. This is version 1.0.0. The app is not hosted yet: [DEPLOYMENT.md](DEPLOYMENT.md) has the steps.
 
 ## Commands
 
