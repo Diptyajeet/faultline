@@ -1,6 +1,6 @@
 {
   "name": "@faultline/web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "bench": "tsx bench/browser.ts"
+    "bench": "tsx bench/browser.ts",
+    "media": "tsx bench/media.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -45,6 +46,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "vitest": "^4.1.12"
   }

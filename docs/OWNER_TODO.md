@@ -6,7 +6,7 @@ Steps that need your accounts, in this order. Everything else already works loca
 
 1. Create an empty repository on github.com.
 2. In this folder run `git remote add origin <address>` and then `git push -u origin main`.
-3. Open the Actions tab and check that all jobs are green.
+3. Open the Actions tab and check that all jobs are green. This is the first time that the project runs on Linux, so look closely.
 
 ## 2. Deploy the web app on Vercel
 
@@ -52,6 +52,11 @@ Under Settings, Environment Variables, add these and then deploy again:
 
 1. Open the site in two different browsers, share a design by link, and move something.
 2. Create an account and check that a design made before is in it.
+3. In [README.md](../README.md), replace the sentence "Not deployed yet" with the address.
+
+## Optional: a license
+
+Without a license file, others may read the code but not use it. If you want to allow that, [choosealicense.com](https://choosealicense.com) explains the choices.
 
 ## Optional: explanations by Claude
 

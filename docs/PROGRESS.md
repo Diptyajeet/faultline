@@ -2,26 +2,29 @@
 
 Read this first when you continue the work.
 
-| Milestone | State |
-|---|---|
-| M1 Engine | done |
-| M2 Editor | done |
-| M3 Time travel | done |
-| M4 Multiplayer and accounts | done |
-| M5 Challenges and polish | done |
-| M6 Reviewer | done |
-| M7 Release | in progress |
+All milestones (M1 to M7) are done. This is version 1.0.0. What is left needs the owner's accounts: [OWNER_TODO.md](OWNER_TODO.md).
 
 ## Commands
 
-- `pnpm lint`, `pnpm typecheck`, `pnpm test`
-- `pnpm --filter @faultline/engine test:browsers` checks that three browsers compute the same run
-- `pnpm bench:engine` measures the engine in Node; `pnpm --filter @faultline/engine bench:browser` in a Web Worker
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | the web app and the realtime server. If a port is taken, it uses the next one |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` | the quick checks |
+| `pnpm build`, then `pnpm --filter @faultline/web test:e2e` | browser tests against the production build |
+| `pnpm --filter @faultline/engine test:browsers` | three browsers must compute the same run |
+| `pnpm bench:engine`, `pnpm --filter @faultline/engine bench:browser`, `pnpm bench:room`, `pnpm bench:browser` | measurements for [BENCHMARKS.md](BENCHMARKS.md) |
+| `pnpm media` | the pictures and the demo in `docs/media`, after `pnpm build` |
 
-- `pnpm dev` starts the app. `pnpm build`, then `pnpm --filter @faultline/web test:e2e` tests the production build
-
-`pnpm dev` starts the web app and the realtime server and prints the address. If a port is taken, it uses the next one. `pnpm bench:room` measures a room with 25 people.
+Browsers for the tests: `pnpm --filter @faultline/web exec playwright install`.
 
 ## Known problems
 
-None yet.
+- The checks for Linux (`.github/workflows/ci.yml`) have never run, because the repository is not on GitHub yet.
+- The explanations by Claude were never tried with a real key.
+- The other limits are in the [README](../README.md#limitations) and in [SECURITY.md](SECURITY.md#known-gaps).
+
+## Ideas for later
+
+- Let the room refuse tokens that were signed before access was withdrawn.
+- Withdraw a shared replay in the dashboard.
+- Emails for checking addresses and resetting passwords.

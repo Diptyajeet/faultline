@@ -5,21 +5,16 @@
  *   pnpm bench:browser            drawing, scrubbing and the landing page, about a minute
  *   pnpm bench:browser memory     ten real minutes of running
  */
-import { spawn } from 'node:child_process'
 import { cpus } from 'node:os'
-import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { makeEdge, makeNode } from '@faultline/engine'
 import type { Design } from '@faultline/shared'
-import { stopTree } from '../../../scripts/stop.mjs'
+import { ADDRESS, pause, withProduction } from './production'
 
-const PORT = 3510
-const ADDRESS = `http://localhost:${PORT}`
 type Probe = { faultline: { simTime(): number; dots(): number; computedUntil(): number } }
 
 const sorted = (values: number[]): number[] => [...values].sort((a, b) => a - b)
 const share = (values: number[], part: number): number => sorted(values)[Math.min(values.length - 1, Math.floor(values.length * part))]
-const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 const SECOND = 1_000_000
 
 /**
@@ -169,20 +164,9 @@ async function memory(browser: Browser): Promise<void> {
   console.log(`Editor memory in ${simulated.toFixed(0)} simulated seconds: ${samples[0].toFixed(1)} MB after 1 minute, ${samples[4].toFixed(1)} MB after 5, ${samples[9].toFixed(1)} MB after 10`)
 }
 
-// The real graphics processor, and not the slow software replacement that browsers use without a window.
-const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] })
-const server = spawn(process.execPath, ['../../scripts/dev.mjs', '--production', '--memory', `--port=${PORT}`, `--realtime-port=${PORT + 1}`], { stdio: ['ignore', 'ignore', 'inherit'] })
-try {
-  const end = Date.now() + 60_000
-  while (!(await fetch(ADDRESS).then((response) => response.ok, () => false))) {
-    if (Date.now() > end) throw new Error('The server did not start. Did you run "pnpm build"?')
-    await pause(200)
-  }
+await withProduction(async (browser) => {
   console.log(`${cpus()[0].model.trim()}, Chromium ${browser.version()}, ${new Date().toISOString().slice(0, 10)}`)
   const parts: Record<string, (browser: Browser) => Promise<void>> = { drawing, scrubbing, landing, memory }
   const chosen = process.argv.slice(2)
   for (const name of chosen.length > 0 ? chosen : ['drawing', 'scrubbing', 'landing']) await parts[name](browser)
-} finally {
-  await browser.close()
-  stopTree(server)
-}
+})

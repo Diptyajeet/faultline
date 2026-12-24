@@ -91,3 +91,9 @@ So the plan is fine for a portfolio project and small groups. When a limit is re
 - **Extra package `@anthropic-ai/sdk`:** the official library for the optional explanations. The model is `claude-opus-5-6` with low effort. If its safety check declines, the API may answer with another Claude model (`fallbacks: "default"`).
 - **Limits for explanations:** 10 an hour for each address and 200 a day for the whole server, counted in the database. Without a database there are no explanations.
 - **Long explanations of a run keep their end.** Before, only the first 12 steps were shown, so a late recovery was missing.
+
+## Release
+
+- **The pictures in the README are made by a script** (`pnpm media`), so they can be made again after a change. They are looked at by a person and not compared pixel by pixel, because fonts and graphics cards differ between computers. The accessibility tests open the same screens in both themes on every push.
+- **Extra package `sharp`,** only for development. Next.js already installs it. It turns the recorded pictures into a GIF, so no video program is needed.
+- **No license file.** Which rights to give away is the owner's choice.

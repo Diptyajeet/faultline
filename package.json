@@ -1,5 +1,6 @@
 {
   "name": "faultline-workspace",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.10",
@@ -13,6 +14,7 @@
     "bench:room": "pnpm --filter @faultline/realtime bench",
     "bench:browser": "pnpm --filter @faultline/web bench",
     "bench:engine": "pnpm --filter @faultline/engine bench",
+    "media": "pnpm --filter @faultline/web media",
     "dev": "node scripts/dev.mjs",
     "build": "pnpm --filter @faultline/web build",
     "start": "node scripts/dev.mjs --production",
