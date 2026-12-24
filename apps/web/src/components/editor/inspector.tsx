@@ -9,6 +9,7 @@ import { KindGlyph } from '@/components/ui/glyphs'
 import { formatTime } from '@/lib/format'
 import { connect, copySelected, FAULT_LABELS, faultsFor, injectFault, removeSelected, seek } from './actions'
 import { useDesign, useMoment, useRun, useSession, useUi } from './session'
+import { Review } from './review'
 
 /** The panel on the right: settings of what is selected, or the story of the run. */
 export function Inspector() {
@@ -212,6 +213,7 @@ function Story() {
           </ul>
         </section>
       )}
+      {session.canBreak && !session.script && <Review design={design} />}
       {log.length > 0 && (
         <details className="p-4"><summary className="text-[13px] text-soft">All events ({log.length})</summary>
           <ul className="mt-2 flex flex-col gap-1">

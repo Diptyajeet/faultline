@@ -1,7 +1,7 @@
 import type { ConfigByKind, FaultEvent, FaultType, NodeKind } from '@faultline/engine'
 import { DEFAULT_CONFIG, DEFAULT_EDGE, FRAME_MICROS } from '@faultline/engine'
-import type { PlacedNode, Playback, Replay } from '@faultline/shared'
-import { checkDesign, KIND_INFO, LIMITS, newId, whyNotConnect } from '@faultline/shared'
+import type { Change, Finding, PlacedNode, Playback, Replay } from '@faultline/shared'
+import { applyChanges, checkDesign, KIND_INFO, LIMITS, newId, PROOF_SECOND, whyNotConnect } from '@faultline/shared'
 import { RUN_LIMIT } from '@/sim/simulator'
 import { rememberReplay } from '@/lib/local-replays'
 import type { Session } from './session'
@@ -94,6 +94,21 @@ export function injectFault(session: Session, type: FaultType, target: string): 
     : type === 'addLatency' ? { extraMs: 200 } : type === 'dropPackets' ? { dropRate: 0.3 } : {}
   doc.addFault({ id: newId(12), atSimTime: Math.max(1, Math.round(simulator.simTime)), type, target, params })
   if (!simulator.playing) doc.setPlayback(playback(session, { playing: true }))
+}
+
+/** Starts a new run in which the fault of a finding happens. The explanation of the run is the proof. */
+export function proveFinding(session: Session, { proof }: Finding): void {
+  session.ui.set({ selected: [] })
+  restart(session, undefined, [{ id: newId(12), atSimTime: PROOF_SECOND * 1_000_000, ...proof }])
+}
+
+/** Applies suggested changes, if all of them are valid for the design as it is now. */
+export function applySuggestion(session: Session, changes: readonly Change[]): boolean {
+  if (!session.canEdit) return false
+  const isValid = applyChanges(session.doc.read(), changes) !== null
+  if (isValid) session.doc.setConfigs(changes)
+  else showToast(session.ui, 'This suggestion does not fit the design any more.', 'bad')
+  return isValid
 }
 
 /** The run, stopped at the moment being shown. */

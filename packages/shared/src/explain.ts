@@ -106,7 +106,17 @@ export function explainRun(events: readonly SimEvent[], design: DesignSnapshot):
   const consequence = others.length === 0
     ? isTrouble(firstTrouble) ? 'The failure did not spread.' : 'Nothing failed, but it came close.'
     : `The failure spread to ${joinNames(others)} within ${seconds(lastSpread(events, from, isTrouble) - from)}.`
-  return { headline: `${cause} ${consequence}`, steps: steps.slice(0, 12) }
+  return { headline: `${cause} ${consequence}`, steps: shorten(steps) }
+}
+
+const MOST_STEPS = 12
+
+/** A long story keeps its beginning and its end, and first loses the steps that matter least. */
+function shorten(steps: Step[]): Step[] {
+  if (steps.length <= MOST_STEPS) return steps
+  const important = steps.filter((step) => step.tone !== 'neutral')
+  if (important.length <= MOST_STEPS) return important
+  return [...important.slice(0, MOST_STEPS - 4), ...important.slice(-4)]
 }
 
 function lastSpread(events: readonly SimEvent[], from: number, isTrouble: (event: SimEvent) => boolean): number {

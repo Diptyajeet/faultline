@@ -175,6 +175,11 @@ export class DesignDoc {
     this.edit(() => (this.nodes.get(id) ?? this.edges.get(id))?.set(CONFIG_PREFIX + key, value))
   }
 
+  /** Several settings in one step, so that one undo takes all of them back. */
+  setConfigs(changes: readonly { target: string; setting: string; value: unknown }[]): void {
+    this.edit(() => changes.forEach(({ target, setting, value }) => (this.nodes.get(target) ?? this.edges.get(target))?.set(CONFIG_PREFIX + setting, value)))
+  }
+
   /** Removes components and connections, and the connections of removed components. */
   remove(ids: readonly string[]): void {
     const gone = new Set(ids)
