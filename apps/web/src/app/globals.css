@@ -1,0 +1,132 @@
+@layer theme, base, xyflow, components, utilities;
+@import 'tailwindcss';
+
+/* Colour carries meaning here: green, amber, red and blue are only for the state
+   of a component. Everything else is a warm grey. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #141210;
+  --surface: #1b1917;
+  --raised: #25221f;
+  --line: #37332e;
+  --line-strong: #4f4942;
+  --ink: #ede8e0;
+  --ink-soft: #b3aba0;
+  --ink-faint: #958c81;
+  --healthy: #35a97a;
+  --strained: #d08f1a;
+  --failing: #e04a33;
+  --recovering: #4a95de;
+  --failing-wash: #3a1d17;
+  --shadow: 0 1px 2px #0006, 0 8px 24px #0005;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --ground: #edeae4;
+  --surface: #faf8f5;
+  --raised: #ffffff;
+  --line: #d9d3c9;
+  --line-strong: #b5ada0;
+  --ink: #221f1b;
+  --ink-soft: #575047;
+  --ink-faint: #6e665b;
+  --healthy: #14805a;
+  --strained: #c08a00;
+  --failing: #b3261e;
+  --recovering: #1f6fbf;
+  --failing-wash: #f6dfda;
+  --shadow: 0 1px 2px #2b25181a, 0 8px 24px #2b25181f;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-faint: var(--ink-faint);
+  --color-healthy: var(--healthy);
+  --color-strained: var(--strained);
+  --color-failing: var(--failing);
+  --color-recovering: var(--recovering);
+  --color-failing-wash: var(--failing-wash);
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Familjen Grotesk Variable', 'IBM Plex Sans', sans-serif;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --shadow-panel: var(--shadow);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html { background: var(--ground); color: var(--ink); font-family: var(--font-sans); }
+  body { font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--ink); color: var(--ground); }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-line bg-raised px-3 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-line-strong disabled:opacity-45;
+  }
+  .button-strong { @apply border-ink bg-ink text-ground hover:border-soft hover:bg-soft; }
+  .button-plain { @apply border-transparent bg-transparent text-soft hover:border-transparent hover:bg-raised hover:text-ink; }
+  .button-danger { @apply hover:border-failing; }
+  .icon-button { @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md text-soft transition-colors hover:bg-raised hover:text-ink disabled:opacity-40; }
+  .input {
+    @apply h-8 w-full rounded-md border border-line bg-ground px-2 text-[13px] text-ink placeholder:text-faint hover:border-line-strong;
+  }
+  .panel { @apply rounded-lg border border-line bg-surface shadow-panel; }
+  .caption { @apply text-[12px] text-faint; }
+}
+
+/* --- Canvas --------------------------------------------------------------- */
+.react-flow { --xy-background-color: transparent; }
+.react-flow__handle { width: 11px; height: 11px; border: 2px solid var(--surface); background: var(--line-strong); }
+.react-flow__handle:hover, .react-flow__handle.connectingfrom { background: var(--ink); }
+.react-flow__node:focus-visible { outline: none; }
+.react-flow__node:focus-visible .module { outline: 2px solid var(--ink); outline-offset: 3px; }
+.react-flow__attribution { background: transparent !important; color: var(--ink-faint); }
+.react-flow__attribution a { color: inherit !important; }
+.react-flow__edge.selected .wire, .react-flow__edge:focus-visible .wire { stroke: var(--ink); stroke-width: 3; }
+.react-flow__selection, .react-flow__nodesselection-rect { border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* A failure hits once and settles. */
+@keyframes impact {
+  0% { transform: scale(1); }
+  18% { transform: scale(0.955); }
+  55% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+.impact { animation: impact 340ms var(--ease-out); }
+@keyframes ripple {
+  from { opacity: 0.9; stroke-dashoffset: 1; }
+  to { opacity: 0; stroke-dashoffset: 0; }
+}
+.ripple { stroke-dasharray: 0.35 1; animation: ripple 700ms var(--ease-out) both; }
+@keyframes density { to { stroke-dashoffset: -24; } }
+
+/* --- Page transitions ------------------------------------------------------ */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 1ms !important; }
+  .impact { animation: none; }
+  .ripple { stroke-dasharray: none; }
+  ::view-transition-group(*) { animation: none; }
+}
+
+/* Colour and flow return gradually while playing, and at once while scrubbing. */
+.canvas[data-playing='true'] .module { transition: border-color 500ms, background-color 500ms; }
+.canvas[data-playing='true'] .level { transition: transform 220ms linear, background-color 500ms; }
+.canvas[data-playing='true'] .wire { transition: stroke 500ms, stroke-width 300ms; }

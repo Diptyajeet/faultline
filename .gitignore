@@ -16,3 +16,4 @@ next-env.d.ts
 .data/
 *.log
 .claude/settings.local.json
+.next-*/

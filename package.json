@@ -10,12 +10,16 @@
     "lint": "eslint .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "bench:engine": "pnpm --filter @faultline/engine bench"
+    "bench:engine": "pnpm --filter @faultline/engine bench",
+    "dev": "pnpm --filter @faultline/web dev",
+    "build": "pnpm --filter @faultline/web build",
+    "start": "pnpm --filter @faultline/web start"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "tsx": "^4.23.16",
     "turbo": "^2.11.17",
     "typescript": "~6.0.3",
