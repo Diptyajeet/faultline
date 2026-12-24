@@ -1,10 +1,10 @@
 'use client'
 import { FRAMES_PER_SECOND, SystemColumn } from '@faultline/engine'
 import { SPEEDS } from '@faultline/shared'
-import { ChartNoAxesCombined, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
+import { ChartNoAxesCombined, History, Pause, Play, RotateCcw, Save, StepBack, StepForward } from 'lucide-react'
 import { useMemo } from 'react'
 import { formatCount, formatMoney, formatMs, formatPercent, formatTime } from '@/lib/format'
-import { restart, setSpeed, stepFrames, togglePlay } from './actions'
+import { playFromStart, restart, saveReplay, setSpeed, stepFrames, togglePlay } from './actions'
 import { Charts } from './charts'
 import { sameBehaviour, useDesign, useMoment, useRun, useSession, useUi } from './session'
 import { Timeline } from './timeline'
@@ -25,7 +25,7 @@ export function Transport() {
           <button type="button" className="button button-strong w-24" disabled={!canRun} onClick={() => togglePlay(session)} data-testid="play">
             {simulator.playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}{simulator.playing ? 'Pause' : 'Play'}
           </button>
-          <button type="button" className="icon-button" aria-label="Restart" title="Restart (R)" disabled={!canRun || !run} onClick={() => restart(session)}><RotateCcw size={15} /></button>
+          <button type="button" className="icon-button" aria-label="Restart" title="Restart (R)" disabled={!canRun || !run} onClick={() => playFromStart(session)}><RotateCcw size={15} /></button>
           <button type="button" className="icon-button max-sm:hidden" aria-label="One frame back" title="One frame back (,)" disabled={!canRun || !run} onClick={() => stepFrames(session, -1)}><StepBack size={15} /></button>
           <button type="button" className="icon-button max-sm:hidden" aria-label="One frame forward" title="One frame forward (.)" disabled={!canRun || !run} onClick={() => stepFrames(session, 1)}><StepForward size={15} /></button>
         </div>
@@ -35,14 +35,20 @@ export function Transport() {
             {SPEEDS.map((speed) => <option key={speed} value={speed}>{speed}x</option>)}
           </select>
         </label>
-        <SeedInput key={run?.seed ?? 1} seed={run?.seed ?? 1} />
+        {session.canBreak && <SeedInput key={run?.seed ?? 1} seed={run?.seed ?? 1} />}
         <Readouts />
-        <button type="button" className="button button-plain ml-auto" aria-expanded={charts} onClick={() => session.ui.set({ charts: !charts })}>
+        <div className="ml-auto flex items-center">
+        {session.canBreak && <button type="button" className="icon-button" aria-label="Save a replay" title="Save a replay of this run" disabled={!run} onClick={() => saveReplay(session)}><Save size={15} /></button>}
+        <button type="button" className="icon-button" aria-label="Replays" title="Replays on this device" onClick={() => session.ui.set({ dialog: 'replays' })}><History size={15} /></button>
+        <button type="button" className="button button-plain" aria-expanded={charts} onClick={() => session.ui.set({ charts: !charts })}>
           <ChartNoAxesCombined size={15} aria-hidden />Charts
         </button>
+        </div>
       </div>
       <div className="flex items-center gap-3 px-3 pt-1 pb-2.5"><Timeline /></div>
-      {simulator.versionMismatch ? (
+      {simulator.versionMismatch && !session.canBreak ? (
+        <p className="border-t border-line bg-raised px-3 py-1.5 text-[13px]" role="status">This replay was recorded with another version of the simulator, so it cannot be shown exactly. Copy the design to run it again.</p>
+      ) : simulator.versionMismatch ? (
         <Notice text="This run was recorded with another version of the simulator, so it cannot be shown exactly." action="Run it again" onAction={() => restart(session)} disabled={!canRun} />
       ) : changed && (
         <Notice text="Design changed. Restart to apply." action="Restart" onAction={() => restart(session)} disabled={!canRun} />
@@ -76,11 +82,12 @@ function SeedInput({ seed }: { seed: number }) {
 
 function Readouts() {
   const { recording, frame } = useMoment()
-  if (!recording || frame < 0) return null
-  const lastSecond = (column: number): number => recording.sum((i) => recording.system(i, column), frame, FRAMES_PER_SECOND)
+  // Before the first run the places are kept free, so nothing jumps on Play.
+  const isLive = recording !== null && frame >= 0
+  const lastSecond = (column: number): number => recording?.sum((i) => recording.system(i, column), frame, FRAMES_PER_SECOND) ?? 0
   const completed = lastSecond(SystemColumn.Completed)
   const failed = lastSecond(SystemColumn.Failed)
-  const now = (column: number): number => recording.system(frame, column)
+  const now = (column: number): number => recording?.system(frame, column) ?? 0
   const values = [
     ['Answered', `${formatCount(completed)}/s`],
     ['Errors', formatPercent(completed + failed > 0 ? failed / (completed + failed) : 0)],
@@ -92,7 +99,7 @@ function Readouts() {
   return (
     <dl className="tabular flex flex-wrap gap-x-4 gap-y-1" data-testid="readouts">
       {values.map(([label, value]) => (
-        <div key={label} className="flex min-w-14 flex-col leading-tight"><dt className="text-[11px] text-faint">{label}</dt><dd className="text-[13px] font-medium">{value}</dd></div>
+        <div key={label} className="flex min-w-14 flex-col leading-tight"><dt className="text-[11px] text-faint">{label}</dt><dd className="text-[13px] font-medium">{isLive ? value : '–'}</dd></div>
       ))}
     </dl>
   )

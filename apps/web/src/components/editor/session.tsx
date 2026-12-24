@@ -11,7 +11,7 @@ export type Ui = {
   /** Ids of selected components and connections. */
   selected: readonly string[]
   charts: boolean
-  dialog: 'commands' | 'shortcuts' | 'list' | 'share' | null
+  dialog: 'commands' | 'shortcuts' | 'list' | 'share' | 'replays' | null
   toasts: Toast[]
 }
 export const createUi = (): Store<Ui> => new Store<Ui>({ selected: [], charts: false, dialog: null, toasts: [] })
@@ -25,6 +25,8 @@ export type Session = {
   canEdit: boolean
   /** False for viewers: they cannot play, scrub or break things for the room. */
   canRun: boolean
+  /** False in a replay: it can be watched and scrubbed, but its run never changes. */
+  canBreak: boolean
 }
 
 export const SessionContext = createContext<Session | null>(null)

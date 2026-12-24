@@ -215,6 +215,16 @@ export class DesignDoc {
     }, LOCAL_RUN)
   }
 
+  /** Fills an empty document with a saved run, exactly as it was recorded. */
+  loadRun({ faults, playback, ...start }: RunRecord, title: string): void {
+    this.fill(start.design, title)
+    this.doc.transact(() => {
+      this.run.set('start', start satisfies RunStart)
+      for (const fault of faults) this.run.set(`fault:${start.runId}:${fault.id}`, fault)
+      this.run.set('playback', playback)
+    }, LOCAL_RUN)
+  }
+
   setPlayback(playback: Playback): void {
     this.doc.transact(() => this.run.set('playback', playback), LOCAL_RUN)
   }

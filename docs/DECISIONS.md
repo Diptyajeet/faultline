@@ -36,3 +36,9 @@ Newest at the bottom. Each entry says what was chosen, what else was possible, a
 - **`style-src 'unsafe-inline'` in the Content Security Policy.** The canvas positions components with style attributes, which nonces cannot cover. Scripts need a nonce.
 - **Extra packages:** y-indexeddb (saving on the device), lucide-react (interface icons), Fontsource (local fonts), eslint-plugin-react-hooks.
 - **The React rule `set-state-in-effect` is off.** Our effects create a worker or a document and hand it to state, which the rule forbids.
+
+## Time travel
+
+- **A replay is the run record, not a recording.** It holds the design, the seed and the faults, a few kilobytes in all, and every browser computes the run again.
+- **A replay opens at the moment where it was saved,** paused, so the markers and the explanation are there at once.
+- **Replays on the device are kept in local storage,** at most 40. They are too small to need IndexedDB.

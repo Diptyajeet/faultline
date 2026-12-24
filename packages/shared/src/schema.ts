@@ -90,4 +90,8 @@ export const runRecordSchema = z.strictObject({
 })
 export type RunRecord = z.infer<typeof runRecordSchema>
 
+/** A saved run that can be watched again. It is small, because it holds the recipe and not the result. */
+export const replaySchema = z.strictObject({ title: nameSchema, savedAt: z.number().int().min(0), run: runRecordSchema })
+export type Replay = z.infer<typeof replaySchema>
+
 export const SPEEDS = [0.25, 0.5, 1, 2, 4, 8] as const

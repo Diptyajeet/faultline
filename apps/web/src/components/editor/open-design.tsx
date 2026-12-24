@@ -40,7 +40,7 @@ export function OpenDesign({ id, template }: { id: string; template?: string }) 
   }, [id, template])
 
   if (!parts) return <EditorLoading />
-  return <Editor session={{ ...parts, canEdit, canRun: true }} notice={!canEdit && <SmallScreenNotice />} />
+  return <Editor session={{ ...parts, canEdit, canRun: true, canBreak: true }} notice={!canEdit && <SmallScreenNotice />} />
 }
 
 export const SmallScreenNotice = () => (

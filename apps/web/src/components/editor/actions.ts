@@ -3,6 +3,7 @@ import { DEFAULT_CONFIG, DEFAULT_EDGE, FRAME_MICROS } from '@faultline/engine'
 import type { PlacedNode, Playback } from '@faultline/shared'
 import { checkDesign, KIND_INFO, LIMITS, newId, whyNotConnect } from '@faultline/shared'
 import { RUN_LIMIT } from '@/sim/simulator'
+import { rememberReplay } from '@/lib/local-replays'
 import type { Session } from './session'
 import { showToast } from './session'
 
@@ -16,8 +17,14 @@ const playback = (session: Session, change: Partial<Playback>): Playback => {
   }
 }
 
+/** In a replay, restarting plays the same run from its beginning. */
+export function playFromStart(session: Session): void {
+  if (session.canBreak) return void restart(session)
+  if (session.canRun) session.doc.setPlayback(playback(session, { playing: true, simTime: 0 }))
+}
+
 export function restart(session: Session, seed?: number, faults: readonly FaultEvent[] = []): boolean {
-  if (!session.canRun) return false
+  if (!session.canRun || !session.canBreak) return false
   const design = session.doc.read()
   const problem = checkDesign(design).find((each) => each.level === 'error')
   if (problem) {
@@ -34,7 +41,7 @@ export function togglePlay(session: Session): void {
   if (!session.canRun) return
   const { simulator, doc } = session
   if (!doc.readRun() || simulator.versionMismatch) return void restart(session)
-  if (!simulator.playing && simulator.simTime >= RUN_LIMIT) return void restart(session)
+  if (!simulator.playing && simulator.simTime >= RUN_LIMIT) return playFromStart(session)
   doc.setPlayback(playback(session, { playing: !simulator.playing }))
 }
 
@@ -75,8 +82,8 @@ export function faultsFor(kind: NodeKind | 'edge'): FaultType[] {
 
 /** Breaks (or repairs) something at the moment being shown. If that is in the past, the future changes. */
 export function injectFault(session: Session, type: FaultType, target: string): void {
-  const { doc, simulator, canRun } = session
-  if (!canRun) return
+  const { doc, simulator, canRun, canBreak } = session
+  if (!canRun || !canBreak) return
   if (!doc.readRun() && !restart(session)) return
   if (!doc.readRun()?.design.nodes.concat(doc.readRun()!.design.edges as never[]).some((item) => item.id === target)) {
     return showToast(session.ui, 'This is not part of the current run yet. Restart to include it.', 'bad')
@@ -86,6 +93,14 @@ export function injectFault(session: Session, type: FaultType, target: string): 
     : type === 'addLatency' ? { extraMs: 200 } : type === 'dropPackets' ? { dropRate: 0.3 } : {}
   doc.addFault({ id: newId(12), atSimTime: Math.max(1, Math.round(simulator.simTime)), type, target, params })
   if (!simulator.playing) doc.setPlayback(playback(session, { playing: true }))
+}
+
+/** Keeps the run on this device, stopped at the moment being shown. */
+export function saveReplay(session: Session): void {
+  const run = session.doc.readRun()
+  if (!run) return
+  const saved = rememberReplay({ title: session.doc.title, savedAt: Date.now(), run: { ...run, playback: playback(session, { playing: false }) } })
+  showToast(session.ui, saved ? 'Replay saved on this device. Open it from Replays.' : 'This browser does not allow saving here.', saved ? 'plain' : 'bad')
 }
 
 // --- Editing -------------------------------------------------------------------

@@ -1,3 +1,7 @@
+import type { Design } from '@faultline/shared'
+import { DesignDoc, newId } from '@faultline/shared'
+import { IndexeddbPersistence } from 'y-indexeddb'
+
 /** The list of designs that were opened on this device. The designs themselves are in IndexedDB. */
 export type LocalDesign = { id: string; title: string; openedAt: number }
 const KEY = 'faultline-designs'
@@ -22,6 +26,19 @@ function save(list: LocalDesign[]): void {
 
 export function rememberDesign(id: string, title: string): void {
   save([{ id, title, openedAt: Date.now() }, ...localDesigns().filter((design) => design.id !== id)])
+}
+
+/** Saves a new design on this device and gives back its id. */
+export async function createLocalDesign(design: Design, title: string): Promise<string> {
+  const id = newId()
+  const doc = new DesignDoc()
+  const storage = new IndexeddbPersistence(`design-${id}`, doc.doc)
+  await storage.whenSynced
+  doc.fill(design, title)
+  await storage.destroy()
+  doc.destroy()
+  rememberDesign(id, title)
+  return id
 }
 
 export function forgetDesign(id: string): void {

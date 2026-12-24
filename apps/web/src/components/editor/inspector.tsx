@@ -82,7 +82,7 @@ function EdgeSettings({ edge }: { edge: DesignEdge }) {
 function BreakIt({ target, faults }: { target: string; faults: ReturnType<typeof faultsFor> }) {
   const session = useSession()
   const run = useRun()
-  if (!session.canRun) return null
+  if (!session.canRun || !session.canBreak) return null
   const isBroken = run?.faults.some((fault) => fault.target === target && !['heal', 'cacheFlush', 'trafficSpike'].includes(fault.type)) ?? false
   return (
     <section className="border-b border-line p-4" aria-label="Faults">

@@ -6,8 +6,8 @@ Read this first when you continue the work.
 |---|---|
 | M1 Engine | done |
 | M2 Editor | done |
-| M3 Time travel | in progress: saved replays are missing |
-| M4 Multiplayer and accounts | |
+| M3 Time travel | done |
+| M4 Multiplayer and accounts | in progress |
 | M5 Challenges and polish | |
 | M6 Reviewer | |
 | M7 Release | |

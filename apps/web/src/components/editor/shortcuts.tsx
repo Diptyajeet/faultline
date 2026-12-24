@@ -2,7 +2,7 @@
 import { NODE_KINDS } from '@faultline/shared'
 import { useReactFlow } from '@xyflow/react'
 import { useEffect } from 'react'
-import { addComponent, copySelected, freePlace, injectFault, paste, removeSelected, restart, stepFrames, togglePlay } from './actions'
+import { addComponent, copySelected, freePlace, injectFault, paste, playFromStart, removeSelected, stepFrames, togglePlay } from './actions'
 import { useSession } from './session'
 
 export function useShortcuts(): void {
@@ -42,7 +42,7 @@ export function useShortcuts(): void {
       return ({
         // On a button, Space presses the button.
         ' ': target.closest('button, summary, a') ? undefined : () => togglePlay(session),
-        r: () => restart(session),
+        r: () => playFromStart(session),
         ',': () => stepFrames(session, -1),
         '.': () => stepFrames(session, 1),
         k: selected ? () => injectFault(session, isEdge ? 'cutConnection' : 'killComponent', selected) : undefined,

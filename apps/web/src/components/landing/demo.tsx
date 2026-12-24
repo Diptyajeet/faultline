@@ -25,7 +25,7 @@ export default function Demo() {
     const simulator = new Simulator()
     doc.fill(shopDesign, 'Online shop')
     doc.onRunChange(() => simulator.follow(doc.readRun()))
-    const next: Session = { doc, simulator, ui: createUi(), canEdit: false, canRun: true }
+    const next: Session = { doc, simulator, ui: createUi(), canEdit: false, canRun: true, canBreak: true }
     restart(next, 7, [deathOfTheDatabase('first')])
     setSession(next)
     return () => {

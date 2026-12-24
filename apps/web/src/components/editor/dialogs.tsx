@@ -8,7 +8,8 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { STATUS_NAMES } from '@/components/ui/glyphs'
 import { formatPercent } from '@/lib/format'
-import { addComponent, copySelected, FAULT_LABELS, faultsFor, freePlace, injectFault, paste, removeSelected, restart, seek, setSpeed, togglePlay } from './actions'
+import { addComponent, copySelected, FAULT_LABELS, faultsFor, freePlace, injectFault, paste, playFromStart, removeSelected, saveReplay, seek, setSpeed, togglePlay } from './actions'
+import { Replays } from './replays'
 import type { Session } from './session'
 import { useDesign, useMoment, useSession, useUi } from './session'
 
@@ -38,6 +39,7 @@ export function Dialogs() {
       <Modal title="Commands" hideTitle open={dialog === 'commands'} onClose={close}><Commands onDone={close} /></Modal>
       <Modal title="Keyboard shortcuts" open={dialog === 'shortcuts'} onClose={close}><Shortcuts /></Modal>
       <Modal title="List view" wide open={dialog === 'list'} onClose={close}><ListView onDone={close} /></Modal>
+      <Modal title="Replays on this device" open={dialog === 'replays'} onClose={close}><Replays /></Modal>
     </>
   )
 }
@@ -50,21 +52,22 @@ function useCommands(): Command[] {
   const design = useDesign()
   const selected = useUi((ui) => ui.selected)
   const { simulator } = useMoment()
-  const { ui, doc, canEdit, canRun } = session
+  const { ui, doc, canEdit, canRun, canBreak } = session
   const commands: Command[] = []
   if (canRun) commands.push(
     { name: simulator.playing ? 'Pause' : 'Play', keys: 'Space', run: () => togglePlay(session) },
-    { name: 'Restart', keys: 'R', run: () => restart(session) },
+    { name: 'Restart', keys: 'R', run: () => playFromStart(session) },
     { name: 'Go to the start', run: () => seek(session, 0) },
     ...SPEEDS.map((speed) => ({ name: `Speed ${speed}x`, run: () => setSpeed(session, speed) })),
   )
-  if (canRun) for (const item of [...design.nodes, ...design.edges]) {
+  if (canRun && canBreak) for (const item of [...design.nodes, ...design.edges]) {
     const name = makeNamer(design)(item.id)
     const kind = 'kind' in item ? item.kind : 'edge'
     for (const fault of [...faultsFor(kind), 'heal' as const]) {
       commands.push({ name: `${name}: ${FAULT_LABELS[fault].toLowerCase()}`, run: () => injectFault(session, fault, item.id) })
     }
   }
+  if (canBreak && doc.readRun()) commands.push({ name: 'Save a replay of this run', run: () => saveReplay(session) })
   if (canEdit) commands.push(
     ...NODE_KINDS.map((kind, i) => ({ name: `Add ${KIND_INFO[kind].label.toLowerCase()}`, keys: String(i + 1), run: () => void addComponent(session, kind, freePlace(session)) })),
     { name: 'Undo my last change', keys: 'Ctrl Z', run: () => doc.undoManager.undo() },
@@ -78,6 +81,7 @@ function useCommands(): Command[] {
     { name: 'Show the whole design', keys: 'F', run: () => void flow.fitView({ padding: '12%', duration: 250 }) },
     { name: 'Show or hide charts', keys: 'C', run: () => ui.set({ charts: !ui.get().charts }) },
     { name: 'Open the list view', keys: 'L', run: () => ui.set({ dialog: 'list' }) },
+    { name: 'Open saved replays', run: () => ui.set({ dialog: 'replays' }) },
     { name: 'Keyboard shortcuts', keys: '?', run: () => ui.set({ dialog: 'shortcuts' }) },
     ...design.nodes.map((node) => ({ name: `Select ${node.name}`, run: () => ui.set({ selected: [node.id] }) })),
   )
