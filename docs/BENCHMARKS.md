@@ -22,7 +22,7 @@ The table shows runs while little else was going on. The same measurements were 
 | An edit reaches another person, p95 | 77.2, 83.3 and 108.3 ms | 3 |
 | Drawing | 59.4 and 53.7 frames a second. In the second run the app reduced the dots to 1,033 | 2 |
 | Scrubbing, p95 | 32 ms | 1 |
-| Landing page, LCP | 1.05 and 1.10 s | 2 |
+| Landing page | LCP 1.05 and 1.10 s, CLS 0.002 and 0.001 | 2 |
 
 An older version, measured in between, was slowed down in the same way. So the load of the computer explains the difference, and only drawing falls below its target.
 
