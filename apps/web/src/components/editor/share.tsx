@@ -1,7 +1,6 @@
 'use client'
 import { Check, Link2, Share2 } from 'lucide-react'
 import { useState } from 'react'
-import { setLinkRole } from '@/app/designs/actions'
 import { Modal } from '@/components/ui/modal'
 import { useStore } from '@/lib/store'
 import type { LinkRole, OpenedDesign } from '@/room/opened-design'
@@ -45,11 +44,7 @@ function ShareForm({ room }: { room: OpenedDesign }) {
     }
     setBusy(false)
   }
-  const choose = (next: LinkRole): Promise<void> => attempt(async () => {
-    const done = await setLinkRole(room.id, next)
-    if (done) room.state.set({ linkRole: next })
-    return done
-  })
+  const choose = (next: LinkRole): Promise<void> => attempt(() => room.chooseLinkRole(next))
   const shareRun = (): Promise<void> => attempt(async () => {
     const response = await fetch('/api/replays', { method: 'POST', body: JSON.stringify(currentReplay(session)) })
     if (!response.ok) return false

@@ -140,3 +140,25 @@ test('a shared replay can be watched by anyone', async ({ page, browser }) => {
   await expect(other.getByTestId('headline')).toContainText('Orders was killed')
   expect(await hashAt(other, 2)).toBe(await hashAt(page, 2))
 })
+
+test('a late answer from the server does not undo the choice who may open a design', async ({ page }) => {
+  await page.goto('/new?template=shop')
+  let release = (): void => {}
+  const chosen = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/api/designs/*/access', async (route) => {
+    // The question is answered before the choice is saved, and the answer arrives after it.
+    const response = await route.fetch()
+    const body = await response.json() as object
+    await chosen
+    await route.fulfill({ response, json: { ...body, linkRole: 'none' } })
+  }, { times: 1 })
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  const option = page.getByRole('radio', { name: 'edit' })
+  await option.click()
+  await expect(option).toBeChecked()
+  const late = page.waitForResponse('**/api/designs/*/access')
+  release()
+  await late
+  await expect(page.getByTestId('saved')).toHaveText('Saved')
+  await expect(option).toBeChecked()
+})

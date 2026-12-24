@@ -2,6 +2,7 @@ import type { Design, Role } from '@faultline/shared'
 import { canWrite, DesignDoc, newId, TEMPLATES } from '@faultline/shared'
 import { IndexeddbPersistence } from 'y-indexeddb'
 import { Awareness } from 'y-protocols/awareness'
+import { setLinkRole } from '@/app/designs/actions'
 import { authClient } from '@/lib/auth-client'
 import { forgetEntry, localDesigns, rememberDesign } from '@/lib/local-designs'
 import { Store } from '@/lib/store'
@@ -44,6 +45,8 @@ export class OpenedDesign {
   private saveTimer: ReturnType<typeof setTimeout> | undefined
   private isOnServer: boolean
   private closed = false
+  /** Goes up when the owner chooses who may open the design. */
+  private linkRoleVersion = 0
 
   constructor(readonly id: string, private known: Known, template: string | undefined) {
     this.isOnServer = known.design !== null
@@ -110,12 +113,23 @@ export class OpenedDesign {
   }
 
   private async getPass(): Promise<Pass | 'gone'> {
+    const { linkRoleVersion } = this
     const response = await fetch(`/api/designs/${this.id}/access`, { method: 'POST', body: JSON.stringify({ guest: guestId() }) })
     if (response.status === 404) return 'gone'
     if (!response.ok) throw new Error(`No access: ${response.status}`)
     const pass = await response.json() as Pass & { linkRole: LinkRole }
-    this.state.set({ role: pass.role, linkRole: pass.linkRole })
+    this.state.set({ role: pass.role })
+    // If the owner has chosen something since the question was sent, this answer may be older than the choice.
+    if (linkRoleVersion === this.linkRoleVersion) this.state.set({ linkRole: pass.linkRole })
     return pass
+  }
+
+  async chooseLinkRole(linkRole: LinkRole): Promise<boolean> {
+    this.linkRoleVersion++
+    const done = await setLinkRole(this.id, linkRole)
+    this.linkRoleVersion++
+    if (done) this.state.set({ linkRole })
+    return done
   }
 
   private onPass(pass: Pass): void {
