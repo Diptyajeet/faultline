@@ -2,6 +2,8 @@ import type { DesignEdge, DesignNode, DesignSnapshot, FaultEvent, FaultType } fr
 import type { Design } from './schema'
 import { designSchema } from './schema'
 import { makeNamer } from './explain'
+import type { Field } from './fields'
+import { EDGE_FIELDS, NODE_FIELDS } from './fields'
 
 /** One setting of one component or connection. The only kind of change a reviewer may suggest. */
 export type Change = { target: string; setting: string; value: number | string | boolean }
@@ -16,6 +18,9 @@ export type Finding = {
   proof: { type: FaultType; target: string; params: FaultEvent['params'] }
   fix: { text: string; changes: Change[] }
 }
+
+/** The answer of the optional language model. */
+export type AiReview = { explanation: string; suggestions: { reason: string; changes: Change[] }[] }
 
 /** When the fault of a proof happens. Before that, everybody sees the system healthy. */
 export const PROOF_SECOND = 3
@@ -105,6 +110,21 @@ function noTimeout({ id, config }: DesignEdge, name: string, target: DesignNode)
     proof: { type: 'cutConnection', target: id, params: { durationMs: 10_000 } },
     fix: { text: 'Give up after one second', changes: [{ target: id, setting: 'timeoutMs', value: 1000 }] },
   }]
+}
+
+/** A change in words, for example "Orders: Replicas 0 → 1". */
+export function describeChange(design: DesignSnapshot, { target, setting, value }: Change): string {
+  const node = design.nodes.find((each) => each.id === target)
+  const item = node ?? design.edges.find((each) => each.id === target)
+  const field = (node ? NODE_FIELDS[node.kind] : EDGE_FIELDS)[setting as never] as Field | undefined
+  if (!item || !field) return 'This part does not exist any more.'
+  const show = (each: unknown): string => {
+    if (field.type === 'switch') return each ? 'on' : 'off'
+    if (field.type === 'choice') return field.options[String(each)] ?? String(each)
+    if (each === 0 && field.zero) return field.zero
+    return field.percent ? `${Number(each) * 100}%` : `${String(each)}${field.unit ? ` ${field.unit}` : ''}`
+  }
+  return `${makeNamer(design)(target)}: ${field.label} ${show(item.config[setting as never])} → ${show(value)}`
 }
 
 /**

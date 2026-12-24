@@ -2,7 +2,7 @@ import type { ConfigByKind, EdgeConfig, NodeKind } from '@faultline/engine'
 import { makeEdge, makeNode, Runner, secondsToMicros } from '@faultline/engine'
 import { describe, expect, test } from 'vitest'
 import type { Design, Finding } from '../src'
-import { applyChanges, designSchema, PROOF_SECOND, reviewDesign, shopDesign } from '../src'
+import { applyChanges, describeChange, designSchema, PROOF_SECOND, reviewDesign, shopDesign } from '../src'
 
 const place = <K extends NodeKind>(id: string, kind: K, config: Partial<ConfigByKind[K]> = {}) => ({ ...makeNode(id, kind, config), x: 0, y: 0 })
 
@@ -83,6 +83,12 @@ describe('suggested changes', () => {
   test('are applied to a copy', () => {
     expect(applyChanges(design, [{ target: 'db', setting: 'replicas', value: 2 }])?.nodes[2].config).toMatchObject({ replicas: 2 })
     expect(design.nodes[2].config).toMatchObject({ replicas: 1 })
+  })
+
+  test('are shown in words', () => {
+    expect(describeChange(design, { target: 'db', setting: 'replicas', value: 2 })).toMatch(/^db: .+ 1 → 2$/)
+    expect(describeChange(design, { target: design.edges[1].id, setting: 'timeoutMs', value: 0 })).toMatch(/^api → db: .+ 1000 ms → None$/)
+    expect(describeChange(design, { target: 'gone', setting: 'replicas', value: 2 })).toBe('This part does not exist any more.')
   })
 
   test.each([

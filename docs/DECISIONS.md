@@ -79,3 +79,15 @@ So the plan is fine for a portfolio project and small groups. When a limit is re
 - **Practice uses the first seed.** Faults are the same in every run of a challenge.
 - **The number of dots adapts in both directions.** One long pause used to halve the dots for good. Now a pause counts little, and the dots come back when drawing is smooth.
 - **Close markers on the timeline become one,** because overlapping buttons are hard to hit.
+
+## Reviewer
+
+- **Fixed rules come first.** They always give the same answer, cost nothing and can be tested. Each rule has a test design that triggers it and one that does not. The tests also run the proof and the fix through the engine.
+- **"Prove it" is a normal run** with one scripted fault after 3 seconds. The existing explanation of a run is the proof.
+- **Only parts with traffic are reviewed.** A lone server is fine behind a balancer with health checks and other targets, and behind a queue, because its work waits.
+- **Challenges do not show weak points,** because that would give the answer away.
+- **The language model never sees names or ids.** It gets `[n1]` and `c1`, and the server puts the names back. So a component name cannot contain an instruction for the model, and names stay private.
+- **Suggestions are only changes of existing settings.** The server drops those that do not pass the schema, the browser checks again, and nothing changes without a click.
+- **Extra package `@anthropic-ai/sdk`:** the official library for the optional explanations. The model is `claude-opus-5-6` with low effort. If its safety check declines, the API may answer with another Claude model (`fallbacks: "default"`).
+- **Limits for explanations:** 10 an hour for each address and 200 a day for the whole server, counted in the database. Without a database there are no explanations.
+- **Long explanations of a run keep their end.** Before, only the first 12 steps were shown, so a late recovery was missing.

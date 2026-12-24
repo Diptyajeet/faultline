@@ -14,5 +14,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 850 } } }],
   // The web app and the realtime server, with an empty database in memory.
-  webServer: { command: `node ../../scripts/dev.mjs --production --memory --port=${port} --realtime-port=${port + 1}`, url: `http://localhost:${port}`, reuseExistingServer: false, timeout: 60_000 },
+  webServer: { command: `node ../../scripts/dev.mjs --production --memory --port=${port} --realtime-port=${port + 1}`, url: `http://localhost:${port}`, reuseExistingServer: false, timeout: 60_000,
+    // Tests must never cost money, even if this computer has a key.
+    env: { ANTHROPIC_API_KEY: '' } },
 })

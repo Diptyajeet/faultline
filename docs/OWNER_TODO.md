@@ -52,3 +52,13 @@ Under Settings, Environment Variables, add these and then deploy again:
 
 1. Open the site in two different browsers, share a design by link, and move something.
 2. Create an account and check that a design made before is in it.
+
+## Optional: explanations by Claude
+
+The reviewer works without this. With a key, a button "Explain with AI" appears.
+
+1. Create an API key in the [Claude Console](https://platform.claude.com/). Every answer costs money, so set a monthly spend limit there.
+2. Add it as `ANTHROPIC_API_KEY` in the settings of the web app in Vercel, and deploy again.
+3. Open a design with a weak point and press "Explain with AI". This was only tested with an imitated API, never with a real key.
+
+The model used, Claude Opus 5.6, requires that Anthropic keeps requests for 30 days. Only settings are sent, no names.

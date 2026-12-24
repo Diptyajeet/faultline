@@ -7,6 +7,9 @@ export const accountsEnabled = (): boolean =>
 
 export const githubEnabled = (): boolean => Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)
 
+/** Explanations by a language model. They are counted in the database, so they need one. */
+export const aiEnabled = (): boolean => Boolean(process.env.ANTHROPIC_API_KEY) && accountsEnabled()
+
 /** The realtime server, or null. Without it designs are saved but not shared live. */
 export function realtime(): { url: string; secret: string } | null {
   const { REALTIME_URL: url, ROOM_SECRET: secret } = process.env
