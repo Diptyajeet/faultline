@@ -9,6 +9,9 @@ import * as Y from 'yjs'
 
 export const SECRET = 'only-for-tests'
 export const ORIGIN = 'https://app.test'
+/** Waits until something is true. The limit is long because slow computers run all test suites at once. */
+export const waitFor = (check: () => void): Promise<void> => vi.waitFor(check, { timeout: 15_000 })
+
 export const worker = (exports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default
 
 export async function knock(room: string, token: string, origin = ORIGIN): Promise<Response> {
@@ -78,7 +81,7 @@ export class TestClient {
     const count = (): number => this.seen.filter((each) => each.type === Message.Clock).length
     const before = count()
     this.write(Message.Clock, (encoder) => encoding.writeVarUint(encoder, 1))
-    await vi.waitFor(() => expect(count()).toBeGreaterThan(before))
+    await waitFor(() => expect(count()).toBeGreaterThan(before))
   }
 
   /** Client ids of everyone whose cursor or name was received. */

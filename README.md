@@ -30,7 +30,7 @@ In Faultline the diagram runs. You see the requests, cause the failure yourself,
 
 ## Features
 
-| | |
+| Feature | What you can do |
 |---|---|
 | **Build** | Connect load balancers, services, databases, caches, queues and external APIs. Set timeouts, retries and circuit breakers. |
 | **Break** | Kill a server, slow a database, cut a connection, or send ten times the traffic while the system runs. |

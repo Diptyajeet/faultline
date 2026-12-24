@@ -1,11 +1,11 @@
 import { evictDurableObject, runInDurableObject } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
 import { CloseCode, Message, newId, ROOM_LIMITS, signRoomToken } from '@faultline/shared'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import * as Y from 'yjs'
 import type { Env } from '../src/env'
 import { isAllowedOrigin } from '../src/index'
-import { knock, SECRET, TestClient, worker } from './client'
+import { knock, SECRET, TestClient, waitFor, worker } from './client'
 
 const stubOf = (room: string) => {
   const { ROOMS } = env as unknown as Env
@@ -40,7 +40,7 @@ describe('entering', () => {
     const room = newId()
     await Promise.all(Array.from({ length: ROOM_LIMITS.people }, () => TestClient.join(room)))
     const late = await TestClient.join(room)
-    await vi.waitFor(() => expect(late.closed).toBe(CloseCode.RoomFull))
+    await waitFor(() => expect(late.closed).toBe(CloseCode.RoomFull))
   })
 })
 
@@ -49,9 +49,9 @@ describe('the document', () => {
     const room = newId()
     const [a, b] = [await TestClient.join(room), await TestClient.join(room)]
     a.map.set('x', 1)
-    await vi.waitFor(() => expect(b.map.get('x')).toBe(1))
+    await waitFor(() => expect(b.map.get('x')).toBe(1))
     const c = await TestClient.join(room)
-    await vi.waitFor(() => expect(c.map.get('x')).toBe(1))
+    await waitFor(() => expect(c.map.get('x')).toBe(1))
     const elsewhere = await TestClient.join(newId())
     await elsewhere.settled()
     expect(elsewhere.map.size).toBe(0)
@@ -67,7 +67,7 @@ describe('the document', () => {
     offline.getMap('test').set('offline', true)
     a.map.set('online', true)
     const back = await TestClient.join(room, 'editor', 'b', Y.encodeStateAsUpdate(offline))
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(a.map.toJSON()).toEqual({ shared: 'start', offline: true, online: true })
       expect(back.map.toJSON()).toEqual(a.map.toJSON())
     })
@@ -79,26 +79,26 @@ describe('the document', () => {
     editor.map.set('x', 1)
     await editor.settled()
     const viewer = await TestClient.join(room, 'viewer')
-    await vi.waitFor(() => expect(viewer.map.get('x')).toBe(1))
+    await waitFor(() => expect(viewer.map.get('x')).toBe(1))
     viewer.map.set('x', 'changed by a viewer')
     await viewer.settled()
     await editor.settled()
     expect(editor.map.get('x')).toBe(1)
     const later = await TestClient.join(room)
-    await vi.waitFor(() => expect(later.map.get('x')).toBe(1))
+    await waitFor(() => expect(later.map.get('x')).toBe(1))
   })
 
   test('survives hibernation, and the open connections keep working', async () => {
     const room = newId()
     const [a, b] = [await TestClient.join(room), await TestClient.join(room)]
     a.map.set('x', 1)
-    await vi.waitFor(() => expect(b.map.get('x')).toBe(1))
+    await waitFor(() => expect(b.map.get('x')).toBe(1))
     await runInDurableObject(stubOf(room), (instance) => (instance as unknown as { save(): void }).save())
     await evictDurableObject(stubOf(room))
     b.map.set('y', 2)
-    await vi.waitFor(() => expect(a.map.toJSON()).toEqual({ x: 1, y: 2 }))
+    await waitFor(() => expect(a.map.toJSON()).toEqual({ x: 1, y: 2 }))
     const c = await TestClient.join(room)
-    await vi.waitFor(() => expect(c.map.toJSON()).toEqual({ x: 1, y: 2 }))
+    await waitFor(() => expect(c.map.toJSON()).toEqual({ x: 1, y: 2 }))
   })
 
   test('is merged into one row after many changes', async () => {
@@ -116,7 +116,7 @@ describe('the document', () => {
     })
     await evictDurableObject(stubOf(room))
     const b = await TestClient.join(room)
-    await vi.waitFor(() => expect(b.map.get('n')).toBe(104))
+    await waitFor(() => expect(b.map.get('n')).toBe(104))
   })
 })
 
@@ -129,23 +129,23 @@ describe('presence', () => {
     ada.awareness(11, 1, state)
     await ada.settled()
     const bob = await TestClient.join(room, 'editor', 'bob')
-    await vi.waitFor(() => expect(ada.count(Message.Hello)).toBe(1))
+    await waitFor(() => expect(ada.count(Message.Hello)).toBe(1))
     ada.awareness(11, 2, state)
-    await vi.waitFor(() => expect([...bob.people()]).toEqual([11]))
+    await waitFor(() => expect([...bob.people()]).toEqual([11]))
     ada.socket.close(1000)
-    await vi.waitFor(() => expect(bob.count(Message.Left)).toBe(1))
+    await waitFor(() => expect(bob.count(Message.Left)).toBe(1))
   })
 
   test('cannot be faked for somebody else', async () => {
     const room = newId()
     const [ada, eve] = [await TestClient.join(room, 'editor', 'ada'), await TestClient.join(room, 'editor', 'eve')]
     ada.awareness(11, 1, state)
-    await vi.waitFor(() => expect([...eve.people()]).toEqual([11]))
+    await waitFor(() => expect([...eve.people()]).toEqual([11]))
     eve.awareness(11, 5, { user: { id: 'eve', name: 'eve' } })
     eve.awareness(12, 1, state)
     // This one is allowed. When it arrives, the faked ones before it would have arrived too.
     eve.awareness(13, 1, { user: { id: 'eve', name: 'eve' } })
-    await vi.waitFor(() => expect(ada.people().has(13)).toBe(true))
+    await waitFor(() => expect(ada.people().has(13)).toBe(true))
     expect([...ada.people()].sort()).toEqual([11, 13])
     expect(ada.seen.filter(({ type, decoder }) => type === Message.Awareness && new TextDecoder().decode(decoder.arr).includes('eve'))).toHaveLength(1)
   })
@@ -156,7 +156,7 @@ test('a new title from the dashboard reaches everyone', async () => {
   const a = await TestClient.join(room)
   expect((await asServer(room, '/title', 'PUT', '  ')).status).toBe(400)
   expect((await asServer(room, '/title', 'PUT', 'Bookshop')).status).toBe(204)
-  await vi.waitFor(() => expect(a.doc.getMap('meta').get('title')).toBe('Bookshop'))
+  await waitFor(() => expect(a.doc.getMap('meta').get('title')).toBe('Bookshop'))
 })
 
 test('a new title wins, even if the room did not have the document yet', async () => {
@@ -169,7 +169,7 @@ test('a new title wins, even if the room did not have the document yet', async (
   doc.getMap('meta').set('title', 'Online shop 2')
   const a = await TestClient.join(room, 'editor', 'someone', Y.encodeStateAsUpdate(doc))
   const b = await TestClient.join(room)
-  await vi.waitFor(() => expect([a, b].map((client) => client.doc.getMap('meta').get('title'))).toEqual(['Bookshop', 'Bookshop']))
+  await waitFor(() => expect([a, b].map((client) => client.doc.getMap('meta').get('title'))).toEqual(['Bookshop', 'Bookshop']))
 })
 
 describe('protection', () => {
@@ -177,11 +177,11 @@ describe('protection', () => {
     const room = newId()
     const [nonsense, flood, large] = [await TestClient.join(room), await TestClient.join(room), await TestClient.join(room)]
     nonsense.send(new Uint8Array([0, 2, 250, 250, 1]))
-    await vi.waitFor(() => expect(nonsense.closed).toBe(CloseCode.BadMessage))
+    await waitFor(() => expect(nonsense.closed).toBe(CloseCode.BadMessage))
     for (let i = 0; i < ROOM_LIMITS.burst * 2; i++) flood.send(new Uint8Array([Message.Clock, 1]))
-    await vi.waitFor(() => expect(flood.closed).toBe(CloseCode.TooFast), 10_000)
+    await waitFor(() => expect(flood.closed).toBe(CloseCode.TooFast))
     large.send(new Uint8Array(ROOM_LIMITS.messageBytes + 1))
-    await vi.waitFor(() => expect(large.closed).toBe(CloseCode.TooLarge))
+    await waitFor(() => expect(large.closed).toBe(CloseCode.TooLarge))
   })
 
   test('the web server can make everyone reconnect, and delete a room', async () => {
@@ -193,7 +193,7 @@ describe('protection', () => {
     const editor = await signRoomToken({ room, user: 'u', name: 'U', role: 'owner' }, SECRET)
     expect((await worker.fetch(`https://realtime.test/rooms/${room}`, { method: 'DELETE', headers: { Authorization: `Bearer ${editor}` } })).status).toBe(401)
     expect((await asServer(room, '/disconnect', 'POST')).status).toBe(204)
-    await vi.waitFor(() => expect(a.closed).toBe(CloseCode.Renew))
+    await waitFor(() => expect(a.closed).toBe(CloseCode.Renew))
     await asServer(room, '', 'DELETE')
     const b = await TestClient.join(room)
     await b.settled()

@@ -19,7 +19,6 @@ Browsers for the tests: `pnpm --filter @faultline/web exec playwright install`.
 
 ## Known problems
 
-- The checks for Linux (`.github/workflows/ci.yml`) have never run, because the repository is not on GitHub yet.
 - The explanations by Claude were never tried with a real key.
 - The other limits are in the [README](../README.md#limitations) and in [SECURITY.md](SECURITY.md#known-gaps).
 
