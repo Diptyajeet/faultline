@@ -28,6 +28,13 @@ const SAVE_DELAY_MS = 1000
 const PRESENCE_DELAY_MS = 40
 
 /**
+ * When two sides set the same value without knowing of each other, Yjs keeps the
+ * one with the higher client id. The room only writes titles from the dashboard,
+ * and those must win over a title in an older copy, so its ids are from the top.
+ */
+const FIRST_ROOM_CLIENT_ID = 2 ** 32 - 2 ** 20
+
+/**
  * One shared design. The room keeps the document, passes changes on, and
  * refuses those of viewers. It does not run or understand the simulation.
  *
@@ -53,6 +60,7 @@ export class Room extends DurableObject<Env> {
 
   private open(): void {
     this.doc = new Y.Doc()
+    this.doc.clientID = FIRST_ROOM_CLIENT_ID + Math.floor(Math.random() * (2 ** 32 - FIRST_ROOM_CLIENT_ID))
     this.saved = new RoomStorage(this.ctx.storage)
     this.saved.load(this.doc)
     this.doc.on('update', this.onDocumentChange)

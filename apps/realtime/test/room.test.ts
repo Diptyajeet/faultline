@@ -159,6 +159,19 @@ test('a new title from the dashboard reaches everyone', async () => {
   await vi.waitFor(() => expect(a.doc.getMap('meta').get('title')).toBe('Bookshop'))
 })
 
+test('a new title wins, even if the room did not have the document yet', async () => {
+  const room = newId()
+  await asServer(room, '/title', 'PUT', 'Bookshop')
+  // Somebody comes with a document that has its own title. Neither side knew about the other.
+  const doc = new Y.Doc()
+  doc.clientID = 4_290_000_000
+  doc.getMap('meta').set('title', 'Online shop')
+  doc.getMap('meta').set('title', 'Online shop 2')
+  const a = await TestClient.join(room, 'editor', 'someone', Y.encodeStateAsUpdate(doc))
+  const b = await TestClient.join(room)
+  await vi.waitFor(() => expect([a, b].map((client) => client.doc.getMap('meta').get('title'))).toEqual(['Bookshop', 'Bookshop']))
+})
+
 describe('protection', () => {
   test('closes on nonsense, floods and very large messages', async () => {
     const room = newId()
