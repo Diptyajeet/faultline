@@ -72,8 +72,9 @@ function Narrator() {
   }
   let text = 'Shoppers are buying. Everything depends on one database.'
   if (hasReplica && !isOver) text = 'The same traffic and the same failure, but now the database has a replica.'
-  else if (hasReplica && dead) text = 'The primary died again. This time a replica is taking over.'
-  else if (hasReplica) text = shoppers === NodeStatus.Healthy ? 'The shop recovered by itself. Drag the trace below to watch it again.' : 'The replica is now the primary, and orders flow again.'
+  else if (hasReplica && !dead && shoppers === NodeStatus.Healthy) text = 'The shop recovered by itself. Drag the trace below to watch it again.'
+  else if (hasReplica && !dead && shoppers === NodeStatus.Recovering) text = 'The replica is now the primary, and orders flow again.'
+  else if (hasReplica) text = 'The primary died again. This time a replica is taking over.'
   else if (isOver) text = headline
   return (
     <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line bg-raised px-4 py-2.5">
