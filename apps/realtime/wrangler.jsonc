@@ -7,6 +7,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "observability": { "enabled": true },
   // Addresses of the web app that may connect, separated by commas. A * matches any port.
+  // This value is for local work. The "deploy" script in package.json sets the live address.
   // The secret ROOM_SECRET is set with "wrangler secret put ROOM_SECRET".
   "vars": { "ALLOWED_ORIGINS": "http://localhost:*" }
 }

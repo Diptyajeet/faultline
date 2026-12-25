@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "wrangler deploy --var ALLOWED_ORIGINS:https://faultline-seven-tau.vercel.app",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "bench": "tsx bench/room.ts"

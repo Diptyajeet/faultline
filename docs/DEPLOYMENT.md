@@ -14,31 +14,22 @@ Fork this repository or push your own copy, and check that all jobs in the Actio
 
 At this point the app is online for single players. The next steps add accounts and rooms.
 
-## 3. Database on Neon
-
-1. On neon.com create a project and copy the **pooled** connection string.
-2. In PowerShell, in this folder, create the tables:
-   `$env:DATABASE_URL = "<connection string>"; pnpm db:migrate`
-
-## 4. Realtime server on Cloudflare
+## 3. Realtime server on Cloudflare
 
 1. Create a free account on cloudflare.com.
-2. In `apps/realtime/wrangler.jsonc`, change `ALLOWED_ORIGINS` to the address of your web app, for example `https://faultline.vercel.app`.
+2. In the `deploy` script of `apps/realtime/package.json`, change the address after `ALLOWED_ORIGINS:` to the address of your web app. The value in `wrangler.jsonc` is only for local work.
 3. Run `pnpm --filter @faultline/realtime exec wrangler login`, then `pnpm --filter @faultline/realtime run deploy`. Note the address it prints.
-4. Make a secret: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-5. Store it: `pnpm --filter @faultline/realtime exec wrangler secret put ROOM_SECRET`
 
-## 5. Settings on Vercel
+## 4. Database on Neon
 
-Under Settings, Environment Variables, add these and then deploy again:
+On neon.com create a project and copy the **pooled** connection string.
 
-| Name | Value |
-|---|---|
-| `BETTER_AUTH_URL` | address of the web app, with https |
-| `BETTER_AUTH_SECRET` | another random secret, made like the one in step 4 |
-| `DATABASE_URL` | the connection string from step 3 |
-| `REALTIME_URL` | the address from step 4 |
-| `ROOM_SECRET` | the same secret as in step 4 |
+## 5. Connect the three
+
+1. Install the Vercel command line with `npm install -g vercel`, then run `vercel login` and `vercel link` in this folder.
+2. On Vercel, under Settings, Environment Variables, add the two addresses for Production: `BETTER_AUTH_URL` is the web app and `REALTIME_URL` is the realtime server, both with https.
+3. Run `node scripts/connect.mjs` and paste the connection string. It creates the tables, makes the secret keys `ROOM_SECRET` and `BETTER_AUTH_SECRET`, and stores them with `DATABASE_URL`. Running it again makes new keys, which signs everyone out.
+4. Deploy the web app again.
 
 ## 6. Sign in with GitHub (optional)
 
