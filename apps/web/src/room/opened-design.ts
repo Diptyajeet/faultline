@@ -4,7 +4,7 @@ import { IndexeddbPersistence } from 'y-indexeddb'
 import { Awareness } from 'y-protocols/awareness'
 import { setLinkRole } from '@/app/designs/actions'
 import { authClient } from '@/lib/auth-client'
-import { forgetEntry, localDesigns, rememberDesign } from '@/lib/local-designs'
+import { forgetEntry, localDesigns, rememberDesign, whenStored } from '@/lib/local-designs'
 import { Store } from '@/lib/store'
 import { Simulator } from '@/sim/simulator'
 import type { LiveState, Pass } from './connection'
@@ -58,19 +58,23 @@ export class OpenedDesign {
     })
     this.storage = new IndexeddbPersistence(`design-${id}`, this.doc.doc)
     // Private windows may refuse storage. The design then lives until the page closes.
-    const open = (): void => this.open(template)
+    const open = (): Promise<void> => this.open(template)
     this.storage.whenSynced.then(open, open)
     this.awareness.on('change', this.onPresence)
     window.addEventListener('pagehide', this.onLeave)
   }
 
-  private open(template: string | undefined): void {
+  private async open(template: string | undefined): Promise<void> {
     if (this.closed) return
     const { doc, simulator } = this
     if (!this.isOnServer) {
       const chosen = TEMPLATES.find((each) => each.id === template)
-      if (template !== undefined) doc.fill(chosen?.design ?? { nodes: [], edges: [] }, chosen?.name ?? 'Untitled design')
-      else if (!localDesigns().some((each) => each.id === this.id)) return this.state.set({ phase: 'missing' })
+      if (template !== undefined) {
+        doc.fill(chosen?.design ?? { nodes: [], edges: [] }, chosen?.name ?? 'Untitled design')
+        // Nobody sees the design before it is stored, so leaving right away cannot lose it.
+        await whenStored(this.storage).catch(() => {})
+        if (this.closed) return
+      } else if (!localDesigns().some((each) => each.id === this.id)) return this.state.set({ phase: 'missing' })
     }
     simulator.follow(doc.readRun())
     doc.onRunChange(() => simulator.follow(doc.readRun()))
