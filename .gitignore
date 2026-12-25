@@ -17,3 +17,4 @@ next-env.d.ts
 *.log
 .claude/settings.local.json
 .next-*/
+.vercel/
