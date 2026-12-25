@@ -12,6 +12,27 @@ test('a visitor sees the system fail, adds a replica and sees it survive', async
   await expect(page.getByRole('heading', { level: 1, name: 'Online shop' })).toBeAttached()
 })
 
+test('a new design is still there after leaving at once, even when storage is slow', async ({ page }) => {
+  // Keeps every write unfinished for a while. The browser drops it if the page closes before that.
+  await page.addInitScript(() => {
+    const add = IDBObjectStore.prototype.add
+    IDBObjectStore.prototype.add = function (...values) {
+      const request = add.apply(this, values)
+      const until = performance.now() + 700
+      const hold = (): void => {
+        if (performance.now() < until) this.count().onsuccess = hold
+      }
+      hold()
+      return request
+    }
+  })
+  await page.goto('/new?template=shop')
+  await expect(page.locator('.module')).toHaveCount(5)
+  await page.goto('/designs')
+  await page.getByRole('link', { name: /Online shop/ }).click()
+  await expect(page.locator('.module')).toHaveCount(5)
+})
+
 test('a guest builds a system by keyboard, runs it, and finds it again after a reload', async ({ page }) => {
   await page.goto('/new')
   await expect(page.getByText('An empty canvas')).toBeVisible()

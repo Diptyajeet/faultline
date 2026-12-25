@@ -28,6 +28,18 @@ export function rememberDesign(id: string, title: string): void {
   save([{ id, title, openedAt: Date.now() }, ...localDesigns().filter((design) => design.id !== id)])
 }
 
+/** Waits until everything written so far is safe on this device. The browser drops unfinished writes when the page closes. */
+export function whenStored({ db }: IndexeddbPersistence): Promise<void> {
+  if (!db) return Promise.resolve()
+  const { promise, resolve, reject } = Promise.withResolvers<void>()
+  const transaction = db.transaction('updates')
+  // It has to wait for earlier writes to the same store, so its answer means that they are done.
+  transaction.objectStore('updates').count()
+  transaction.oncomplete = () => resolve()
+  transaction.onabort = () => reject(transaction.error)
+  return promise
+}
+
 /** Saves a new design on this device and gives back its id. */
 export async function createLocalDesign(design: Design, title: string): Promise<string> {
   const id = newId()
@@ -35,6 +47,7 @@ export async function createLocalDesign(design: Design, title: string): Promise<
   const storage = new IndexeddbPersistence(`design-${id}`, doc.doc)
   await storage.whenSynced
   doc.fill(design, title)
+  await whenStored(storage)
   await storage.destroy()
   doc.destroy()
   rememberDesign(id, title)
