@@ -2,7 +2,7 @@
 
 Read this first when you continue the work.
 
-All milestones (M1 to M7) are done. This is version 1.0.0. The app is not hosted yet: [DEPLOYMENT.md](DEPLOYMENT.md) has the steps.
+All milestones (M1 to M7) are done. This is version 1.0.0. It is online at https://faultline-seven-tau.vercel.app. [DEPLOYMENT.md](DEPLOYMENT.md) explains the hosting.
 
 ## Commands
 

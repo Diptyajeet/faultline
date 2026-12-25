@@ -6,6 +6,8 @@
 
 A multiplayer system design simulator that runs in the browser.
 
+### [Open Faultline →](https://faultline-seven-tau.vercel.app)
+
 [![CI](https://github.com/Diptyajeet/faultline/actions/workflows/ci.yml/badge.svg)](https://github.com/Diptyajeet/faultline/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
@@ -54,6 +56,8 @@ No account is needed. Until you share a design or sign in, it stays on your devi
 </table>
 
 ## Quick start
+
+The quickest way is the [live site](https://faultline-seven-tau.vercel.app). To run it on your own computer:
 
 You need [Node.js](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io) (`npm install -g pnpm`).
 
@@ -138,7 +142,6 @@ The browser tests need a browser once: `pnpm --filter @faultline/web exec playwr
 
 ## Limitations
 
-- There is no public website yet. [Deployment](docs/DEPLOYMENT.md) explains how to host it.
 - The model has no processor, memory or bandwidth limits, and its prices are invented. [Engine](docs/ENGINE.md) lists the differences from reality.
 - The app sends no email, so addresses are not verified and passwords cannot be reset.
 - On a phone you can watch and break a design, but not edit it.
