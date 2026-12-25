@@ -22,13 +22,17 @@ At this point the app is online for single players. The next steps add accounts 
 
 ## 4. Database on Neon
 
-On neon.com create a project and copy the **pooled** connection string.
+The short way is through Vercel, after the first step of part 5. It stores the address in the project:
+
+`vercel integration add neon --name faultline-db --billing-plan free_v3 --meta auth=false -e production --no-env-pull`
+
+Or create a project on neon.com and copy the **pooled** connection string.
 
 ## 5. Connect the three
 
 1. Install the Vercel command line with `npm install -g vercel`, then run `vercel login` and `vercel link` in this folder.
 2. On Vercel, under Settings, Environment Variables, add the two addresses for Production: `BETTER_AUTH_URL` is the web app and `REALTIME_URL` is the realtime server, both with https.
-3. Run `node scripts/connect.mjs` and paste the connection string. It creates the tables, makes the secret keys `ROOM_SECRET` and `BETTER_AUTH_SECRET`, and stores them with `DATABASE_URL`. Running it again makes new keys, which signs everyone out.
+3. Run `vercel env run -e production -- node scripts/connect.mjs`. It asks for the connection string if Vercel does not have it. Then it creates the tables, makes the secret keys `ROOM_SECRET` and `BETTER_AUTH_SECRET`, and stores them. Running it again makes new keys, which signs everyone out.
 4. Deploy the web app again.
 
 ## 6. Sign in with GitHub (optional)

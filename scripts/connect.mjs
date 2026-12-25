@@ -30,7 +30,9 @@ function askHidden(question) {
   }))
 }
 
-const database = await askHidden('Paste the pooled connection string from Neon and press Enter (it stays hidden): ')
+// A database that was created through Vercel already has its address in the project.
+const known = process.env.DATABASE_URL
+const database = known ?? await askHidden('Paste the pooled connection string from Neon and press Enter (it stays hidden): ')
 if (!/^postgres(ql)?:\/\/\S+$/.test(database)) {
   console.log('That is not a connection string. It starts with postgresql://')
   process.exit(1)
@@ -43,5 +45,5 @@ run('Creating the tables', 'pnpm db:migrate', { env: { DATABASE_URL: database } 
 run('Storing ROOM_SECRET on Cloudflare', `${PNPM_REALTIME} wrangler secret put ROOM_SECRET`, { input: roomSecret })
 store('ROOM_SECRET', roomSecret)
 store('BETTER_AUTH_SECRET', randomBytes(32).toString('hex'))
-store('DATABASE_URL', database)
+if (!known) store('DATABASE_URL', database)
 console.log('\nEverything is connected. Deploy the web app again, so that it uses the new settings.')
